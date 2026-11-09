@@ -1,0 +1,36 @@
+
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.haui.tripweave'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.haui.tripweave'
+        minSdk 24
+        targetSdk 32
+        versionCode 1
+        versionName '1.0-demo'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // AppCompat - hỗ trợ AppCompatActivity
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+
+    // Material Components - sửa lỗi Theme.Material3
+    implementation 'com.google.android.material:material:1.12.0'
+
+    // ConstraintLayout
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+
+    // Activity
+    implementation 'androidx.activity:activity:1.9.3'
+}

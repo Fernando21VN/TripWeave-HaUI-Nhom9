@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg" android:padding="14dp" android:orientation="vertical">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_header" android:padding="16dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="💚 Sổ chi tiêu thực tế" android:textColor="@color/white" android:textSize="19sp" android:textStyle="bold"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Module 5 • Lê Tiến Hưng • SQLite" android:textColor="#D9F8EC" android:textSize="11sp"/>
+    <Spinner android:id="@+id/spTrip" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:backgroundTint="@color/white"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:orientation="horizontal">
+      <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Đã chi thực tế" android:textColor="#E5FFF2" android:textSize="11sp"/>
+        <TextView android:id="@+id/tvSpent" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="0 đ" android:textColor="@color/white" android:textSize="19sp" android:textStyle="bold"/>
+      </LinearLayout>
+      <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="end">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ngân sách dự kiến" android:textColor="#E5FFF2" android:textSize="11sp"/>
+        <TextView android:id="@+id/tvBudget" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:text="0 đ" android:textColor="#CFFCE5" android:textSize="19sp" android:textStyle="bold"/>
+      </LinearLayout>
+    </LinearLayout>
+    <ProgressBar android:id="@+id/progressBudget" android:layout_width="match_parent" android:layout_height="9dp" android:layout_marginTop="12dp" style="?android:attr/progressBarStyleHorizontal" android:max="100" android:progress="0" android:progressTint="#B7F7D5"/>
+    <TextView android:id="@+id/tvRemaining" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Trong ngân sách" android:textColor="@color/white" android:textSize="11sp"/>
+  </LinearLayout>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="12dp">
+    <Button android:id="@+id/btnExport" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp" android:text="Xuất hóa đơn .txt" android:textAllCaps="false" android:backgroundTint="#D1FAE5" android:textColor="@color/green_dark"/>
+    <Button android:id="@+id/btnShare" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="Chia sẻ (Intent)" android:textAllCaps="false" android:backgroundTint="#D1FAE5" android:textColor="@color/green_dark"/>
+  </LinearLayout>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="10dp" android:layout_marginBottom="8dp">
+    <TextView android:id="@+id/tvCount" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Danh sách khoản chi (0)" android:textColor="@color/text" android:textSize="15sp" android:textStyle="bold"/>
+    <Button android:id="@+id/btnAddExpense" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+ Ghi khoản chi" android:textAllCaps="false" android:backgroundTint="@color/green" android:textColor="@color/white"/>
+  </LinearLayout>
+  <ListView android:id="@+id/lvExpenses" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:divider="@android:color/transparent" android:dividerHeight="8dp" android:clipToPadding="false" android:paddingBottom="10dp" />
+  <TextView android:id="@+id/tvEmpty" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chưa có khoản chi. Bấm “Ghi khoản chi” để bắt đầu." android:padding="20dp" android:textColor="@color/muted" android:gravity="center" android:visibility="gone"/>
+</LinearLayout>

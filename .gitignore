@@ -1,0 +1,23 @@
+# Android Studio / Gradle
+.gradle/
+.idea/workspace.xml
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+/local.properties
+/build/
+**/build/
+*.iml
+*.apk
+*.aab
+/captures/
+.externalNativeBuild/
+.cxx/
+# Never commit keystores, passwords or generated local databases
+*.jks
+*.keystore
+*.hprof
+*.log
+*.db-shm
+*.db-wal
+# Keep the curated assets/tripweave_demo.db sample tracked for this educational repo
