@@ -1,0 +1,2333 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full bg-emerald-950/20">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TripWeave CRUD | Demo Bài Tập Lớn Android (Java + SQLite) - Nhóm 9 HaUI</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Montserrat, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Montserrat:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Leaflet CSS & JS for Implicit Intent Map Preview -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Montserrat', 'sans-serif'],
+            display: ['Montserrat', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            mint: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Smooth Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(16, 185, 129, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(16, 185, 129, 0.55);
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-screen {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Glassmorphism & Youthful Gradients */
+    .genz-header-gradient {
+      background: linear-gradient(135deg, #059669 0%, #10b981 55%, #34d399 100%);
+    }
+    .genz-card-shadow {
+      box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+    }
+    #intent-osm-map {
+      width: 100%;
+      height: 260px;
+      border-radius: 16px;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50/40 to-slate-100 text-slate-800 font-sans antialiased selection:bg-emerald-500 selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- TOP PRESENTATION HEADER (NHÓM 9 - HAUI ANDROID NATIVE PROJECT)        -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-emerald-100 px-3 sm:px-6 py-2.5 shadow-sm">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- App Brand & Course Info -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl genz-header-gradient flex items-center justify-center text-white shadow-md shadow-emerald-500/25 text-lg font-extrabold">
+          <i class="fa-solid fa-compass"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-slate-900">TripWeave</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+              Nhóm 9 • Android Java + SQLite
+            </span>
+            <span class="hidden md:inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+              <i class="fa-solid fa-bolt text-amber-500"></i> 5 Module CRUD Độc Lập • Không Login
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">
+            Bám sát 100% Lộ trình Bài 1 – Bài 10: Giao diện XML • Sự kiện • Menu & Intent • Đọc/Ghi File • CSDL SQLite
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Action Controls -->
+      <div class="flex items-center gap-2">
+        <!-- Quick Module Jump Pills (Desktop) -->
+        <div class="hidden xl:flex items-center bg-emerald-50/90 p-1 rounded-xl border border-emerald-200 text-xs font-semibold">
+          <button onclick="switchTab('trips')" id="top-pill-trips" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white transition">1. Chuyến đi</button>
+          <button onclick="switchTab('stops')" id="top-pill-stops" class="px-2.5 py-1 rounded-lg text-emerald-800 hover:bg-emerald-100 transition">2. Lịch trình</button>
+          <button onclick="switchTab('places')" id="top-pill-places" class="px-2.5 py-1 rounded-lg text-emerald-800 hover:bg-emerald-100 transition">3. Địa điểm</button>
+          <button onclick="switchTab('expenses')" id="top-pill-expenses" class="px-2.5 py-1 rounded-lg text-emerald-800 hover:bg-emerald-100 transition">4. Chi tiêu</button>
+          <button onclick="switchTab('profile')" id="top-pill-profile" class="px-2.5 py-1 rounded-lg text-emerald-800 hover:bg-emerald-100 transition">5. Hồ sơ & File</button>
+        </div>
+
+        <button onclick="resetDemoDatabase()" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-slate-200 hover:border-rose-200 shadow-sm transition" title="Khôi phục dữ liệu mẫu SQLite ban đầu">
+          <i class="fa-solid fa-rotate-left text-emerald-600"></i>
+          <span class="hidden sm:inline">Reset SQLite</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE: LEFT (ANDROID SIMULATOR) | RIGHT (NHÓM 9 INSPECTOR)   -->
+  <!-- ===================================================================== -->
+  <main class="max-w-[1600px] mx-auto px-2 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- =================================================================== -->
+    <!-- LEFT / CENTER COLUMN: YOUTH & MODERN ANDROID PHONE SIMULATOR        -->
+    <!-- =================================================================== -->
+    <section class="lg:col-span-5 flex flex-col items-center justify-center w-full">
+
+      <!-- Phone Hardware Bezels -->
+      <div class="w-full max-w-[425px] bg-slate-900 rounded-[42px] p-2.5 shadow-2xl shadow-emerald-950/25 border-4 border-slate-800 relative">
+
+        <!-- Inner Phone Screen -->
+        <div class="bg-[#F6FBF8] rounded-[34px] overflow-hidden flex flex-col relative" style="height: 815px;">
+
+          <!-- 1. ANDROID STATUS BAR -->
+          <div class="bg-emerald-700 text-white px-5 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-semibold select-none shrink-0">
+            <div class="flex items-center gap-2">
+              <span id="status-clock">09:30</span>
+              <span class="text-[9px] font-mono bg-white/20 px-1.5 py-0.5 rounded-full">SQLite Local</span>
+            </div>
+            <!-- Camera Punch Hole -->
+            <div class="w-3 h-3 rounded-full bg-slate-950/90 ring-2 ring-white/10"></div>
+            <div class="flex items-center gap-1.5">
+              <i class="fa-solid fa-signal text-[10px]"></i>
+              <i class="fa-solid fa-wifi text-[10px]"></i>
+              <i class="fa-solid fa-battery-full text-xs text-emerald-200"></i>
+            </div>
+          </div>
+
+          <!-- 2. ANDROID TOP APP BAR (WITH OPTIONS MENU ⋮ - BÀI 5 & 6) -->
+          <div class="genz-header-gradient text-white px-4 pt-2.5 pb-3.5 shadow-md shrink-0 relative">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0 shadow-inner">
+                  <i id="appbar-icon" class="fa-solid fa-suitcase-rolling text-white text-base"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <h1 id="appbar-title" class="font-display font-extrabold text-sm sm:text-base truncate">Chuyến Đi Của Tôi</h1>
+                  </div>
+                  <p id="appbar-subtitle" class="text-[11px] text-emerald-50 truncate font-medium">
+                    Phụ trách: Đào Quang Vinh • TripListActivity
+                  </p>
+                </div>
+              </div>
+
+              <!-- Options Menu Button (Bài 5 & 6: OptionsMenu) -->
+              <div class="relative">
+                <button onclick="toggleOptionsMenu()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition" title="Options Menu (Bài 5 & 6)">
+                  <i class="fa-solid fa-ellipsis-vertical text-base"></i>
+                </button>
+
+                <!-- Options Menu Dropdown -->
+                <div id="android-options-menu" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-2xl border border-emerald-100 py-2 z-50 text-slate-700 text-xs font-semibold animate-screen">
+                  <div class="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-600 border-b border-slate-100">
+                    Options Menu (Bài 5, 6, 7, 8)
+                  </div>
+                  <button onclick="exportCurrentTripToFile(); toggleOptionsMenu();" class="w-full px-3.5 py-2.5 text-left hover:bg-emerald-50 flex items-center gap-2.5 transition">
+                    <i class="fa-solid fa-file-arrow-down text-emerald-600 w-4"></i>
+                    <span>Xuất hóa đơn ra File (.txt)</span>
+                  </button>
+                  <button onclick="shareCurrentTripViaIntent(); toggleOptionsMenu();" class="w-full px-3.5 py-2.5 text-left hover:bg-emerald-50 flex items-center gap-2.5 transition">
+                    <i class="fa-solid fa-share-nodes text-teal-600 w-4"></i>
+                    <span>Chia sẻ lịch trình (Intent)</span>
+                  </button>
+                  <button onclick="backupDatabaseToFile(); toggleOptionsMenu();" class="w-full px-3.5 py-2.5 text-left hover:bg-emerald-50 flex items-center gap-2.5 transition">
+                    <i class="fa-solid fa-cloud-arrow-down text-amber-600 w-4"></i>
+                    <span>Sao lưu backup_tripweave.txt</span>
+                  </button>
+                  <div class="border-t border-slate-100 my-1"></div>
+                  <button onclick="openAboutDialog(); toggleOptionsMenu();" class="w-full px-3.5 py-2 text-left hover:bg-slate-50 flex items-center gap-2.5 text-slate-500 transition">
+                    <i class="fa-solid fa-circle-info w-4"></i>
+                    <span>Thông tin Nhóm 9 HaUI</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============================================================= -->
+          <!-- 3. ANDROID ACTIVITY VIEWPORT (5 INDEPENDENT CRUD SCREENS)     -->
+          <!-- ============================================================= -->
+          <div id="android-viewport" class="flex-1 overflow-y-auto p-3.5 space-y-3.5 relative">
+
+            <!-- =========================================================== -->
+            <!-- TAB 1 / MODULE 3: QUẢN LÝ CHUYẾN ĐI (TRIPS - ĐÀO QUANG VINH)-->
+            <!-- =========================================================== -->
+            <div id="screen-trips" class="space-y-3.5 animate-screen pb-14">
+
+              <!-- Youthful Greeting & Summary Banner -->
+              <div class="bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 rounded-3xl p-4 text-white shadow-lg shadow-emerald-600/20 relative overflow-hidden">
+                <div class="relative z-10 flex items-center justify-between">
+                  <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider bg-white/20 backdrop-blur-sm px-2.5 py-0.5 rounded-full">
+                      👋 Chào <span id="greeting-traveler-name">Nguyễn Xuân Trường</span>!
+                    </span>
+                    <h2 class="font-display font-extrabold text-base mt-1.5">Sẵn sàng xách ba lô lên chưa?</h2>
+                    <p class="text-[11px] text-emerald-50 mt-0.5">Quản lý chuyến đi dễ dàng, không cần đăng nhập</p>
+                  </div>
+                  <button onclick="openTripModal()" class="bg-white text-emerald-700 hover:bg-emerald-50 font-extrabold text-xs px-3.5 py-2.5 rounded-2xl shadow-md flex items-center gap-1.5 shrink-0 transition active:scale-95">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Tạo chuyến</span>
+                  </button>
+                </div>
+
+                <!-- Quick Stats Strip -->
+                <div class="grid grid-cols-3 gap-2 mt-3.5 pt-3 border-t border-white/20 text-center">
+                  <div class="bg-black/10 rounded-2xl py-1.5 px-2">
+                    <div id="stat-total-trips" class="text-sm font-extrabold">3</div>
+                    <div class="text-[10px] text-emerald-100">Tổng chuyến</div>
+                  </div>
+                  <div class="bg-black/10 rounded-2xl py-1.5 px-2">
+                    <div id="stat-total-stops" class="text-sm font-extrabold">8</div>
+                    <div class="text-[10px] text-emerald-100">Điểm dừng</div>
+                  </div>
+                  <div class="bg-black/10 rounded-2xl py-1.5 px-2">
+                    <div id="stat-total-places" class="text-sm font-extrabold">8</div>
+                    <div class="text-[10px] text-emerald-100">Kho địa điểm</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Status Filter Chips (Bài 3 & 4: Event Handling) -->
+              <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+                <button onclick="setTripFilter('ALL')" data-status="ALL" class="trip-filter-chip text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-600 text-white shadow-sm shrink-0 transition">
+                  Tất cả
+                </button>
+                <button onclick="setTripFilter('Sắp đi')" data-status="Sắp đi" class="trip-filter-chip text-xs font-semibold px-3 py-1.5 rounded-full bg-white text-slate-600 border border-emerald-100 shrink-0 transition">
+                  🎒 Sắp đi
+                </button>
+                <button onclick="setTripFilter('Đang đi')" data-status="Đang đi" class="trip-filter-chip text-xs font-semibold px-3 py-1.5 rounded-full bg-white text-slate-600 border border-emerald-100 shrink-0 transition">
+                  🛵 Đang đi
+                </button>
+                <button onclick="setTripFilter('Hoàn thành')" data-status="Hoàn thành" class="trip-filter-chip text-xs font-semibold px-3 py-1.5 rounded-full bg-white text-slate-600 border border-emerald-100 shrink-0 transition">
+                  ✅ Hoàn thành
+                </button>
+              </div>
+
+              <!-- RecyclerView: Trip Cards Container -->
+              <div id="trips-list-container" class="space-y-3">
+                <!-- Populated dynamically via JS -->
+              </div>
+            </div>
+
+            <!-- =========================================================== -->
+            <!-- TAB 2 / MODULE 4: LỊCH TRÌNH & ĐIỂM DỪNG (NGUYỄN HỮU HUY)   -->
+            <!-- =========================================================== -->
+            <div id="screen-stops" class="space-y-3.5 hidden animate-screen pb-14">
+
+              <!-- Active Trip Spinner Selector (Bài 1, 2, 3, 4) -->
+              <div class="bg-white rounded-3xl p-3.5 border border-emerald-100 genz-card-shadow space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">
+                    <i class="fa-solid fa-route mr-1"></i>Chọn Chuyến Đi (Spinner + Explicit Intent)
+                  </span>
+                  <span class="text-[10px] font-mono bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">
+                    JOIN trip_stops & places
+                  </span>
+                </div>
+
+                <select id="stops-trip-spinner" onchange="onSelectActiveTrip(this.value)" class="w-full bg-emerald-50/70 border border-emerald-200 rounded-2xl px-3 py-2.5 text-xs font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <!-- Populated via JS -->
+                </select>
+
+                <!-- Ticket Cost vs Trip Budget Comparison Bar -->
+                <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 flex items-center justify-between text-xs">
+                  <div>
+                    <span class="text-[10px] text-slate-400 font-semibold block">Tổng vé dự kiến (từ Địa điểm)</span>
+                    <strong id="stops-est-ticket-total" class="text-sm font-extrabold text-emerald-700">420.000đ</strong>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-[10px] text-slate-400 font-semibold block">Ngân sách chuyến đi</span>
+                    <strong id="stops-trip-budget-label" class="text-sm font-extrabold text-slate-800">1.500.000đ</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Bar: Add New Stop to Itinerary -->
+              <div class="flex items-center justify-between px-1">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                  Timeline Điểm Dừng (<span id="stops-count-label">0</span> điểm)
+                </h3>
+                <button onclick="openStopModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-2xl shadow-md shadow-emerald-600/20 flex items-center gap-1.5 transition active:scale-95">
+                  <i class="fa-solid fa-plus"></i>
+                  <span>Thêm điểm dừng</span>
+                </button>
+              </div>
+
+              <!-- Timeline List of Stops (with ContextMenu Move Up/Down/Edit/Delete) -->
+              <div id="stops-timeline-container" class="space-y-3 relative before:absolute before:top-4 before:bottom-4 before:left-4 before:w-0.5 before:bg-emerald-200">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+
+            <!-- =========================================================== -->
+            <!-- TAB 3 / MODULE 2: KHO ĐỊA ĐIỂM DU LỊCH (LÊ ĐỨC THẮNG)       -->
+            <!-- =========================================================== -->
+            <div id="screen-places" class="space-y-3.5 hidden animate-screen pb-14">
+
+              <!-- Search & Province Spinner Filter Card -->
+              <div class="bg-white rounded-3xl p-3.5 border border-emerald-100 genz-card-shadow space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h2 class="text-xs font-extrabold text-slate-800">Kho Địa Điểm Du Lịch (Bảng places)</h2>
+                    <p class="text-[10px] text-slate-400">Hỗ trợ Tìm kiếm, Lọc Spinner & Implicit Intent mở Maps</p>
+                  </div>
+                  <button onclick="openPlaceModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-2 rounded-2xl shadow-sm flex items-center gap-1 shrink-0 transition">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Thêm POI</span>
+                  </button>
+                </div>
+
+                <!-- Search Input + Province Spinner -->
+                <div class="grid grid-cols-12 gap-2">
+                  <div class="col-span-7 relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-emerald-500 text-xs"></i>
+                    <input
+                      id="place-search-input"
+                      type="text"
+                      oninput="renderPlacesScreen()"
+                      placeholder="Tìm Tràng An, Hang Múa..."
+                      class="w-full pl-8 pr-2.5 py-2 bg-emerald-50/50 border border-emerald-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                  <div class="col-span-5">
+                    <select id="place-province-spinner" onchange="renderPlacesScreen()" class="w-full py-2 px-2 bg-emerald-50/50 border border-emerald-200 rounded-xl text-xs font-bold text-emerald-900 focus:outline-none">
+                      <option value="ALL">📍 Tất cả tỉnh</option>
+                      <option value="Ninh Bình">Ninh Bình</option>
+                      <option value="Hải Phòng">Hải Phòng</option>
+                      <option value="Sơn La">Sơn La</option>
+                      <option value="Hà Nội">Hà Nội</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Category Chips -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pt-0.5">
+                  <button onclick="setPlaceCategoryFilter('ALL')" data-cat="ALL" class="place-cat-chip text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-600 text-white shrink-0 transition">Tất cả</button>
+                  <button onclick="setPlaceCategoryFilter('Thiên nhiên')" data-cat="Thiên nhiên" class="place-cat-chip text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0 transition">🌿 Thiên nhiên</button>
+                  <button onclick="setPlaceCategoryFilter('Ẩm thực')" data-cat="Ẩm thực" class="place-cat-chip text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0 transition">🍲 Ẩm thực</button>
+                  <button onclick="setPlaceCategoryFilter('Chụp ảnh')" data-cat="Chụp ảnh" class="place-cat-chip text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0 transition">📸 Chụp ảnh</button>
+                  <button onclick="setPlaceCategoryFilter('Văn hóa')" data-cat="Văn hóa" class="place-cat-chip text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0 transition">🏯 Văn hóa</button>
+                </div>
+              </div>
+
+              <!-- Places Cards List -->
+              <div id="places-list-container" class="space-y-2.5">
+                <!-- Populated dynamically via JS -->
+              </div>
+            </div>
+
+            <!-- =========================================================== -->
+            <!-- TAB 4 / MODULE 5: SỔ CHI TIÊU & XUẤT FILE (LÊ TIẾN HƯNG)    -->
+            <!-- =========================================================== -->
+            <div id="screen-expenses" class="space-y-3.5 hidden animate-screen pb-14">
+
+              <!-- Trip Selector + Budget Progress Card -->
+              <div class="bg-white rounded-3xl p-4 border border-emerald-100 genz-card-shadow space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">
+                    <i class="fa-solid fa-wallet mr-1"></i>Sổ Chi Tiêu Thực Tế (Bảng expenses)
+                  </span>
+                  <span id="expense-status-pill" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                    Trong ngân sách
+                  </span>
+                </div>
+
+                <!-- Trip Spinner -->
+                <select id="expenses-trip-spinner" onchange="onSelectActiveTrip(this.value)" class="w-full bg-emerald-50/70 border border-emerald-200 rounded-2xl px-3 py-2 text-xs font-extrabold text-slate-800 focus:outline-none">
+                  <!-- Populated via JS -->
+                </select>
+
+                <!-- Budget vs Spent Numbers -->
+                <div class="grid grid-cols-2 gap-2.5 bg-gradient-to-br from-emerald-900 to-teal-900 text-white p-3.5 rounded-2xl">
+                  <div>
+                    <span class="text-[10px] text-emerald-200 block">Đã chi thực tế</span>
+                    <strong id="exp-total-spent" class="text-base font-extrabold text-white">980.000đ</strong>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-[10px] text-emerald-200 block">Ngân sách dự kiến</span>
+                    <strong id="exp-trip-budget" class="text-base font-extrabold text-emerald-300">1.500.000đ</strong>
+                  </div>
+                  <div class="col-span-2 space-y-1 pt-1">
+                    <div class="w-full h-2.5 bg-white/15 rounded-full overflow-hidden">
+                      <div id="exp-progress-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 65%"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] text-emerald-100">
+                      <span id="exp-percent-label">Đã dùng 65% ngân sách</span>
+                      <span id="exp-remaining-label">Còn dư: 520.000đ</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- File I/O & Implicit Intent Share Buttons (Bài 5, 6, 7, 8) -->
+                <div class="grid grid-cols-2 gap-2 pt-0.5">
+                  <button onclick="exportCurrentTripToFile()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs py-2.5 px-3 rounded-2xl flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-file-lines text-emerald-600"></i>
+                    <span>Xuất hóa đơn (.txt)</span>
+                  </button>
+                  <button onclick="shareCurrentTripViaIntent()" class="bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-bold text-xs py-2.5 px-3 rounded-2xl flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-paper-plane text-teal-600"></i>
+                    <span>Chia sẻ (Intent)</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Add Expense Header -->
+              <div class="flex items-center justify-between px-1">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                  Danh sách khoản chi (<span id="expenses-count-label">0</span>)
+                </h3>
+                <button onclick="openExpenseModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-2xl shadow-md shadow-emerald-600/20 flex items-center gap-1.5 transition active:scale-95">
+                  <i class="fa-solid fa-plus"></i>
+                  <span>Ghi khoản chi</span>
+                </button>
+              </div>
+
+              <!-- Expense Items List -->
+              <div id="expenses-list-container" class="space-y-2.5">
+                <!-- Populated dynamically via JS -->
+              </div>
+            </div>
+
+            <!-- =========================================================== -->
+            <!-- TAB 5 / MODULE 1: HỒ SƠ & LƯU TRỮ FILE (NGUYỄN XUÂN TRƯỜNG) -->
+            <!-- =========================================================== -->
+            <div id="screen-profile" class="space-y-3.5 hidden animate-screen pb-14">
+
+              <!-- Traveler Profile Card (No Login Required - Local Profile CRUD) -->
+              <div class="bg-white rounded-3xl p-4 border border-emerald-100 genz-card-shadow space-y-3">
+                <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                  <div class="w-12 h-12 rounded-2xl genz-header-gradient text-white flex items-center justify-center font-display font-extrabold text-lg shadow-md">
+                    XT
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                      Sổ tay cá nhân • Offline SQLite
+                    </span>
+                    <h2 id="profile-card-name" class="text-sm font-extrabold text-slate-900 mt-0.5 truncate">Nguyễn Xuân Trường</h2>
+                    <p id="profile-card-sub" class="text-[11px] text-slate-500">SĐT khẩn cấp: 0988.123.456 • Ưu tiên: Xe máy</p>
+                  </div>
+                </div>
+
+                <!-- Edit Profile Form (CRUD Update on user_profile) -->
+                <div class="space-y-2.5 text-xs">
+                  <div>
+                    <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Họ tên chủ sổ tay (traveler_name)</label>
+                    <input id="prof-name-input" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">SĐT liên hệ (phone)</label>
+                      <input id="prof-phone-input" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                    </div>
+                    <div>
+                      <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Phương tiện mặc định</label>
+                      <select id="prof-transport-input" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-800 focus:outline-none">
+                        <option value="Xe máy">🛵 Xe máy</option>
+                        <option value="Ô tô">🚗 Ô tô</option>
+                        <option value="Xe khách">🚌 Xe khách</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Favorite Travel Style Chips -->
+                  <div>
+                    <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1.5">Tag Sở thích Du lịch (travel_styles)</label>
+                    <div id="profile-style-chips" class="flex flex-wrap gap-1.5">
+                      <!-- Populated via JS -->
+                    </div>
+                  </div>
+
+                  <button onclick="saveTravelerProfile()" class="w-full genz-header-gradient hover:opacity-95 text-white font-bold text-xs py-2.5 rounded-2xl shadow-md shadow-emerald-600/20 flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>Lưu Hồ sơ Cá nhân (UPDATE user_profile)</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Internal Storage File Manager (Bài 7 & Bài 8: FileInputStream / FileOutputStream) -->
+              <div class="bg-white rounded-3xl p-4 border border-emerald-100 genz-card-shadow space-y-3">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">
+                      <i class="fa-solid fa-folder-open mr-1"></i>Bài 7 & 8: Lưu trữ Dữ liệu với File
+                    </span>
+                    <h3 class="text-xs font-extrabold text-slate-800 mt-0.5">Bộ nhớ trong (/data/data/com.haui.tripweave/files)</h3>
+                  </div>
+                  <button onclick="backupDatabaseToFile()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl shrink-0 transition">
+                    <i class="fa-solid fa-file-export mr-1"></i>Ghi Backup
+                  </button>
+                </div>
+
+                <div id="internal-files-list" class="space-y-2">
+                  <!-- Populated dynamically via JS -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ============================================================= -->
+          <!-- 4. ANDROID BOTTOM NAVIGATION BAR (5 MODULES)                  -->
+          <!-- ============================================================= -->
+          <nav class="bg-white border-t border-emerald-100 px-2 py-1.5 grid grid-cols-5 gap-1 text-center shrink-0 select-none shadow-[0_-4px_12px_rgba(0,0,0,0.03)]">
+            <button onclick="switchTab('trips')" id="bnav-trips" class=" flex flex-col items-center justify-center py-1.5 rounded-2xl bg-emerald-50 text-emerald-700 font-extrabold transition">
+              <i class="fa-solid fa-suitcase-rolling text-sm"></i>
+              <span class="text-[10px] mt-0.5">Chuyến đi</span>
+            </button>
+            <button onclick="switchTab('stops')" id="bnav-stops" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-emerald-600 font-semibold transition">
+              <i class="fa-solid fa-timeline text-sm"></i>
+              <span class="text-[10px] mt-0.5">Lịch trình</span>
+            </button>
+            <button onclick="switchTab('places')" id="bnav-places" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-emerald-600 font-semibold transition">
+              <i class="fa-solid fa-map-location-dot text-sm"></i>
+              <span class="text-[10px] mt-0.5">Địa điểm</span>
+            </button>
+            <button onclick="switchTab('expenses')" id="bnav-expenses" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-emerald-600 font-semibold transition">
+              <i class="fa-solid fa-wallet text-sm"></i>
+              <span class="text-[10px] mt-0.5">Chi tiêu</span>
+            </button>
+            <button onclick="switchTab('profile')" id="bnav-profile" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-emerald-600 font-semibold transition">
+              <i class="fa-solid fa-user-gear text-sm"></i>
+              <span class="text-[10px] mt-0.5">Hồ sơ/File</span>
+            </button>
+          </nav>
+
+          <!-- Android Toast Overlay (No browser alert) -->
+          <div id="android-toast" class="pointer-events-none opacity-0 transition-all duration-300 absolute bottom-20 left-3 right-3 bg-slate-900/95 text-white px-4 py-2.5 rounded-2xl shadow-xl border border-emerald-400/40 flex items-center gap-2.5 z-50">
+            <i id="android-toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-sm shrink-0"></i>
+            <span id="android-toast-text" class="text-xs font-medium leading-snug">Đã lưu vào SQLite!</span>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- RIGHT COLUMN: NHÓM 9 DEFENSE DASHBOARD, SQLITE VIEWER & LOGCAT      -->
+    <!-- =================================================================== -->
+    <aside class="lg:col-span-7 space-y-5">
+
+      <!-- 1. NHÓM 9 TEAM & 5 INDEPENDENT CRUD MODULES MAPPER -->
+      <div class="bg-white rounded-3xl p-5 border border-emerald-100 genz-card-shadow space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600">
+              <i class="fa-solid fa-users-gear mr-1"></i>Phân Công 5 Module CRUD Độc Lập (Nhóm 9 - 3 Tuần)
+            </span>
+            <h2 class="font-display font-extrabold text-base sm:text-lg text-slate-900 mt-0.5">
+              Bấm vào từng thành viên để mở trực tiếp Module phụ trách
+            </h2>
+          </div>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Không xung đột Git • 5 Bảng SQLite
+          </span>
+        </div>
+
+        <!-- 5 Member Cards Grid -->
+        <div id="team-members-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-2.5">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- 2. CURRICULUM ALIGNMENT (BÀI 1 - BÀI 10) & JAVA CODE SNIPPET -->
+      <div class="bg-white rounded-3xl p-5 border border-emerald-100 genz-card-shadow space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-600">
+              <i class="fa-solid fa-graduation-cap mr-1"></i>Đối Chiếu Lộ Trình 10 Bài Học Android HaUI
+            </span>
+            <h3 id="lesson-map-title" class="font-display font-bold text-sm sm:text-base text-slate-900 mt-0.5">
+              Module 3: Quản lý Chuyến đi (TripListActivity & TripDAO.java)
+            </h3>
+          </div>
+          <span id="lesson-map-badge" class="text-xs font-mono font-bold px-2.5 py-1 rounded-xl bg-slate-900 text-emerald-400">
+            Bài 1, 2, 3, 4, 5, 6, 9, 10
+          </span>
+        </div>
+
+        <div id="lesson-map-cards" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- 3. LIVE SQLITE DATABASE TABLES VIEWER (REAL-TIME CRUD VERIFICATION) -->
+      <div class="bg-white rounded-3xl p-5 border border-emerald-100 genz-card-shadow space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+              <i class="fa-solid fa-database"></i>
+            </div>
+            <div>
+              <h3 class="font-display font-extrabold text-sm text-slate-900">SQLite Inspector Thời Gian Thực (tripweave.db)</h3>
+              <p class="text-[11px] text-slate-500">Mọi thao tác Thêm / Sửa / Xóa trên điện thoại đều cập nhật bảng ngay lập tức</p>
+            </div>
+          </div>
+
+          <!-- Table Tabs -->
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold overflow-x-auto">
+            <button onclick="switchSqliteTableView('trips')" id="dbtab-trips" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white transition">trips</button>
+            <button onclick="switchSqliteTableView('trip_stops')" id="dbtab-trip_stops" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-white transition">trip_stops</button>
+            <button onclick="switchSqliteTableView('places')" id="dbtab-places" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-white transition">places</button>
+            <button onclick="switchSqliteTableView('expenses')" id="dbtab-expenses" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-white transition">expenses</button>
+            <button onclick="switchSqliteTableView('user_profile')" id="dbtab-user_profile" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-white transition">user_profile</button>
+          </div>
+        </div>
+
+        <!-- SQLite Table Container -->
+        <div class="overflow-x-auto border border-slate-200 rounded-2xl max-h-56">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead id="sqlite-table-head" class="bg-slate-50 text-slate-600 border-b border-slate-200 font-mono text-[11px] sticky top-0">
+            </thead>
+            <tbody id="sqlite-table-body" class="divide-y divide-slate-100 font-mono text-[11px]">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4. ANDROID STUDIO LOGCAT (SQLITE QUERIES, INTENTS & FILE I/O) -->
+      <div class="bg-slate-900 rounded-3xl p-4 text-slate-200 border border-slate-800 shadow-xl space-y-2">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="font-mono font-bold text-xs text-emerald-400">Android Studio Logcat • SQLiteOpenHelper / Intent / File I/O</span>
+          </div>
+          <button onclick="clearLogcat()" class="text-[11px] font-mono text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800">
+            Clear Logcat
+          </button>
+        </div>
+        <div id="logcat-console" class="font-mono text-[11px] space-y-1.5 max-h-40 overflow-y-auto leading-relaxed">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS FOR CRUD FORMS, IMPLICIT INTENT MAPS & FILE I/O VIEWER         -->
+  <!-- ===================================================================== -->
+
+  <!-- MODAL 1: ADD / EDIT TRIP (MODULE 3 - ĐÀO QUANG VINH) -->
+  <div id="modal-trip" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-emerald-100 space-y-4 animate-screen">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Module 3 • Bảng trips</span>
+          <h3 id="modal-trip-title" class="font-display font-extrabold text-base text-slate-900">Tạo Chuyến Đi Mới</h3>
+        </div>
+        <button onclick="closeModal('modal-trip')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <input type="hidden" id="form-trip-id" />
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="font-bold text-slate-600 block mb-1">Tên chuyến đi *</label>
+          <input id="form-trip-name" type="text" placeholder="VD: Vi vu Ninh Bình 2N1Đ" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">Tỉnh / Điểm đến *</label>
+            <input id="form-trip-dest" type="text" placeholder="VD: Ninh Bình" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">Ngân sách dự kiến (đ) *</label>
+            <input id="form-trip-budget" type="number" step="50000" placeholder="1500000" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">Ngày bắt đầu</label>
+            <input id="form-trip-start" type="date" class="w-full px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 font-semibold focus:outline-none" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">Ngày kết thúc</label>
+            <input id="form-trip-end" type="date" class="w-full px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 font-semibold focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">Phương tiện</label>
+            <select id="form-trip-transport" class="w-full px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 font-bold">
+              <option value="Xe máy">🛵 Xe máy</option>
+              <option value="Ô tô">🚗 Ô tô</option>
+              <option value="Xe khách">🚌 Xe khách</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">Trạng thái</label>
+            <select id="form-trip-status" class="w-full px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 font-bold">
+              <option value="Sắp đi">🎒 Sắp đi</option>
+              <option value="Đang đi">🛵 Đang đi</option>
+              <option value="Hoàn thành">✅ Hoàn thành</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-slate-600 block mb-1">Ghi chú chuyến đi</label>
+          <input id="form-trip-note" type="text" placeholder="VD: Đi nhóm 4 người, mang theo máy ảnh" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none" />
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeModal('modal-trip')" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600">Hủy</button>
+        <button onclick="saveTripForm()" class="flex-1 py-2.5 rounded-2xl genz-header-gradient text-xs font-extrabold text-white shadow-md">Lưu vào SQLite</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADD / EDIT STOP (MODULE 4 - NGUYỄN HỮU HUY) -->
+  <div id="modal-stop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-emerald-100 space-y-4 animate-screen">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Module 4 • Bảng trip_stops</span>
+          <h3 id="modal-stop-title" class="font-display font-extrabold text-base text-slate-900">Thêm Điểm Dừng Vào Lịch Trình</h3>
+        </div>
+        <button onclick="closeModal('modal-stop')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <input type="hidden" id="form-stop-id" />
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="font-bold text-slate-600 block mb-1">Chọn Địa điểm từ Kho POI (place_id) *</label>
+          <select id="form-stop-place-id" class="w-full px-3.5 py-2.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 font-bold text-slate-800">
+            <!-- Populated from places table -->
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">Giờ đến dự kiến (arrival_time)</label>
+            <input id="form-stop-time" type="time" value="08:30" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 font-bold" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">Thứ tự ghé (stop_order)</label>
+            <input id="form-stop-order" type="number" min="1" value="1" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-slate-600 block mb-1">Ghi chú hoạt động tại điểm dừng</label>
+          <input id="form-stop-note" type="text" placeholder="VD: Mua vé tuyến 2, chụp ảnh đầm sen..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none" />
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeModal('modal-stop')" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600">Hủy</button>
+        <button onclick="saveStopForm()" class="flex-1 py-2.5 rounded-2xl genz-header-gradient text-xs font-extrabold text-white shadow-md">Lưu Điểm Dừng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ADD / EDIT PLACE POI (MODULE 2 - LÊ ĐỨC THẮNG) -->
+  <div id="modal-place" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-emerald-100 space-y-4 animate-screen">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Module 2 • Bảng places</span>
+          <h3 id="modal-place-title" class="font-display font-extrabold text-base text-slate-900">Thêm Địa Điểm Du Lịch Mới</h3>
+        </div>
+        <button onclick="closeModal('modal-place')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <input type="hidden" id="form-place-id" />
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="font-bold text-slate-600 block mb-1">Tên địa điểm *</label>
+          <input id="form-place-name" type="text" placeholder="VD: Đầm Vân Long" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">Tỉnh / Thành phố *</label>
+            <input id="form-place-province" type="text" value="Ninh Bình" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 font-semibold" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">Danh mục (category)</label>
+            <select id="form-place-category" class="w-full px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 font-bold">
+              <option value="Thiên nhiên">🌿 Thiên nhiên</option>
+              <option value="Ẩm thực">🍲 Ẩm thực</option>
+              <option value="Chụp ảnh">📸 Chụp ảnh</option>
+              <option value="Văn hóa">🏯 Văn hóa</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">Giá vé / Chi phí ước tính (đ)</label>
+            <input id="form-place-cost" type="number" step="10000" value="100000" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 font-semibold" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">Giờ mở cửa (open_time)</label>
+            <input id="form-place-hours" type="text" value="07:00 - 17:30" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 font-semibold" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-slate-600 block mb-1">Địa chỉ / Mô tả ngắn</label>
+          <input id="form-place-address" type="text" placeholder="VD: Gia Vân, Gia Viễn, Ninh Bình" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200" />
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeModal('modal-place')" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600">Hủy</button>
+        <button onclick="savePlaceForm()" class="flex-1 py-2.5 rounded-2xl genz-header-gradient text-xs font-extrabold text-white shadow-md">Lưu Địa Điểm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: ADD / EDIT EXPENSE (MODULE 5 - LÊ TIẾN HƯNG) -->
+  <div id="modal-expense" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-emerald-100 space-y-4 animate-screen">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Module 5 • Bảng expenses</span>
+          <h3 id="modal-expense-title" class="font-display font-extrabold text-base text-slate-900">Ghi Khoản Chi Tiêu Thực Tế</h3>
+        </div>
+        <button onclick="closeModal('modal-expense')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <input type="hidden" id="form-expense-id" />
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="font-bold text-slate-600 block mb-1">Tên khoản chi (title) *</label>
+          <input id="form-expense-title" type="text" placeholder="VD: Ăn trưa Dê núi Chính Thư" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">Danh mục (category)</label>
+            <select id="form-expense-cat" class="w-full px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 font-bold">
+              <option value="Ăn uống">🍲 Ăn uống</option>
+              <option value="Vé tham quan">🎟️ Vé tham quan</option>
+              <option value="Xăng xe">⛽ Xăng xe</option>
+              <option value="Khách sạn">🏨 Khách sạn</option>
+              <option value="Khác">🛍️ Mua quà / Khác</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">Số tiền (VNĐ) *</label>
+            <input id="form-expense-amount" type="number" step="10000" placeholder="350000" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 font-extrabold text-emerald-700" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-slate-600 block mb-1">Ngày chi (spent_date)</label>
+          <input id="form-expense-date" type="date" value="2026-11-14" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 font-semibold" />
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeModal('modal-expense')" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600">Hủy</button>
+        <button onclick="saveExpenseForm()" class="flex-1 py-2.5 rounded-2xl genz-header-gradient text-xs font-extrabold text-white shadow-md">Lưu Khoản Chi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: IMPLICIT INTENT GOOGLE MAPS VIEWER (BÀI 5 & 6) -->
+  <div id="modal-map-intent" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl border border-emerald-100 space-y-3.5 animate-screen">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+            Bài 5 & 6 • Implicit Intent (ACTION_VIEW)
+          </span>
+          <h3 id="map-intent-place-name" class="font-display font-extrabold text-base text-slate-900 mt-1">Khu du lịch Tràng An</h3>
+        </div>
+        <button onclick="closeModal('modal-map-intent')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Java Code Preview for Implicit Intent -->
+      <div class="bg-slate-900 text-emerald-300 p-3 rounded-2xl font-mono text-[11px] overflow-x-auto">
+        <div class="text-slate-400">// Code Java gọi Google Maps bằng Implicit Intent (Module 2 - Lê Đức Thắng)</div>
+        <div id="map-intent-java-code">Uri gmmIntentUri = Uri.parse("geo:20.2506,105.9380?q=Khu+du+lich+Trang+An");</div>
+        <div>Intent mapIntent = new Intent(Intent.ACTION_VIEW, gmmIntentUri);</div>
+        <div>startActivity(mapIntent);</div>
+      </div>
+
+      <!-- Interactive Leaflet Map -->
+      <div id="intent-osm-map"></div>
+
+      <div class="flex gap-2">
+        <button onclick="closeModal('modal-map-intent')" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+          Đóng
+        </button>
+        <a id="map-intent-external-link" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 rounded-2xl genz-header-gradient text-xs font-extrabold text-white text-center shadow-md">
+          <i class="fa-solid fa-up-right-from-square mr-1"></i>Mở Tab Google Maps Thật
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: FILE I/O VIEWER (BÀI 7 & 8: FileOutputStream / FileInputStream) -->
+  <div id="modal-file-viewer" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl border border-emerald-100 space-y-3.5 animate-screen">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+            Bài 7 & 8 • Đọc/Ghi File (FileInputStream / FileOutputStream)
+          </span>
+          <h3 id="file-viewer-filename" class="font-mono font-bold text-sm text-slate-900 mt-1">hoa_don_trip_1.txt</h3>
+        </div>
+        <button onclick="closeModal('modal-file-viewer')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <pre id="file-viewer-content" class="bg-slate-950 text-emerald-300 font-mono text-xs p-4 rounded-2xl overflow-x-auto max-h-72 leading-relaxed border border-slate-800"></pre>
+
+      <div class="flex gap-2">
+        <button onclick="closeModal('modal-file-viewer')" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+          Đóng
+        </button>
+        <button onclick="downloadActiveFileTxt()" class="flex-1 py-2.5 rounded-2xl genz-header-gradient text-xs font-extrabold text-white shadow-md">
+          <i class="fa-solid fa-download mr-1"></i>Tải File (.txt) Về Máy
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT (SQLITE SIMULATION, 5 CRUD MODULES & INSPECTOR)-->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. NHÓM 9 TEAM METADATA & 10-LESSON MAPPING
+    // =========================================================================
+    const TEAM_MODULES = [
+      {
+        tab: 'trips',
+        moduleNo: 'Module 3',
+        member: 'Đào Quang Vinh',
+        role: 'Quản lý Chuyến đi',
+        table: 'trips',
+        javaClasses: 'TripListActivity, TripDAO.java',
+        icon: 'fa-suitcase-rolling',
+        lessons: 'Bài 1–6, Bài 9–10',
+        lessonDetails: [
+          { badge: 'Bài 1, 2, 3, 4', title: 'Giao diện & Sự kiện', desc: 'RecyclerView danh sách chuyến đi, Dialog tạo/sửa chuyến, Chip lọc trạng thái (Sắp đi / Đang đi / Hoàn thành).' },
+          { badge: 'Bài 5 & Bài 6', title: 'Explicit Intent', desc: 'Truyền khóa chính intent.putExtra("TRIP_ID", trip.getId()) sang màn hình Lịch trình (Module 4) & Chi tiêu (Module 5).' },
+          { badge: 'Bài 9 & Bài 10', title: 'SQLite CRUD (trips)', desc: 'TripDAO thực hiện đầy đủ insertTrip(), getAllTrips(), updateTrip(), deleteTrip() trên bảng trips.' }
+        ]
+      },
+      {
+        tab: 'stops',
+        moduleNo: 'Module 4',
+        member: 'Nguyễn Hữu Huy',
+        role: 'Lịch trình & Điểm dừng',
+        table: 'trip_stops',
+        javaClasses: 'ItineraryActivity, StopDAO.java',
+        icon: 'fa-timeline',
+        lessons: 'Bài 1–6, Bài 9–10',
+        lessonDetails: [
+          { badge: 'Bài 1, 2, 3, 4', title: 'Timeline & Spinner', desc: 'Spinner chọn chuyến đi, hiển thị thứ tự điểm dừng theo mốc giờ và tự động cộng tổng giá vé dự kiến.' },
+          { badge: 'Bài 5 & Bài 6', title: 'ContextMenu / PopupMenu', desc: 'Menu trên từng điểm dừng: Đẩy thứ tự lên/xuống, Sửa giờ ghé, Xóa điểm dừng khỏi lịch trình.' },
+          { badge: 'Bài 9 & Bài 10', title: 'SQLite JOIN Query', desc: 'Truy vấn SELECT ... FROM trip_stops INNER JOIN places ON trip_stops.place_id = places.id ORDER BY stop_order ASC.' }
+        ]
+      },
+      {
+        tab: 'places',
+        moduleNo: 'Module 2',
+        member: 'Lê Đức Thắng',
+        role: 'Kho Địa điểm (POI)',
+        table: 'places',
+        javaClasses: 'PlaceListActivity, PlaceDAO.java',
+        icon: 'fa-map-location-dot',
+        lessons: 'Bài 1–6, Bài 9–10',
+        lessonDetails: [
+          { badge: 'Bài 1, 2, 3, 4', title: 'Tìm kiếm & Lọc Spinner', desc: 'EditText tìm kiếm theo từ khóa kết hợp Spinner lọc Tỉnh/Thành và Chip lọc danh mục (Thiên nhiên, Ẩm thực...).' },
+          { badge: 'Bài 5 & Bài 6', title: 'Implicit Intent (Google Maps)', desc: 'Sử dụng Intent(Intent.ACTION_VIEW, Uri.parse("geo:lat,lng?q=...")) để mở ứng dụng bản đồ chỉ đường.' },
+          { badge: 'Bài 9 & Bài 10', title: 'SQLite CRUD (places)', desc: 'PlaceDAO quản lý thêm mới, cập nhật giá vé/giờ mở cửa và xóa địa điểm du lịch.' }
+        ]
+      },
+      {
+        tab: 'expenses',
+        moduleNo: 'Module 5',
+        member: 'Lê Tiến Hưng',
+        role: 'Sổ Chi tiêu & Xuất File',
+        table: 'expenses',
+        javaClasses: 'ExpenseActivity, ExpenseDAO.java',
+        icon: 'fa-wallet',
+        lessons: 'Bài 1–10 (Đủ 10 bài)',
+        lessonDetails: [
+          { badge: 'Bài 1, 2, 3, 4', title: 'ProgressBar Ngân sách', desc: 'Tính tổng SUM(amount) đối chiếu với ngân sách chuyến đi, đổi màu ProgressBar khi vượt ngưỡng 80% hoặc 100%.' },
+          { badge: 'Bài 5 & Bài 6', title: 'OptionsMenu & ACTION_SEND', desc: 'Chia sẻ báo cáo chi tiêu chuyến đi qua Zalo/Tin nhắn bằng Implicit Intent ACTION_SEND.' },
+          { badge: 'Bài 7, 8, 9, 10', title: 'SQLite + FileOutputStream', desc: 'CRUD bảng expenses và xuất hóa đơn ra file hoa_don_trip.txt lưu trong Internal Storage.' }
+        ]
+      },
+      {
+        tab: 'profile',
+        moduleNo: 'Module 1',
+        member: 'Nguyễn Xuân Trường',
+        role: 'Khung DB, Hồ sơ & File',
+        table: 'user_profile',
+        javaClasses: 'DatabaseHelper, ProfileActivity',
+        icon: 'fa-user-gear',
+        lessons: 'Bài 1–4, Bài 7–10',
+        lessonDetails: [
+          { badge: 'Bài 1, 2, 3, 4', title: 'Form Hồ sơ & Chip Sở thích', desc: 'Cập nhật thông tin du khách không cần đăng nhập, chọn các tag phong cách du lịch yêu thích.' },
+          { badge: 'Bài 7 & Bài 8', title: 'Đọc/Ghi File Nội Bộ', desc: 'Sử dụng openFileOutput("backup_tripweave.txt") và openFileInput() để sao lưu và xem lại dữ liệu.' },
+          { badge: 'Bài 9 & Bài 10', title: 'SQLiteOpenHelper', desc: 'Khởi tạo CSDL tripweave.db với 5 bảng độc lập và nạp dữ liệu mẫu (Seed Data) trong onCreate().' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. IN-MEMORY SQLITE DATABASE STATE (5 TABLES + VIRTUAL INTERNAL FILES)
+    // =========================================================================
+    let db = {};
+    let uiState = {
+      activeTab: 'trips',
+      activeTripId: 1,
+      tripStatusFilter: 'ALL',
+      placeCategoryFilter: 'ALL',
+      activeSqliteTable: 'trips',
+      activeFileViewing: null
+    };
+
+    function getInitialSeedDatabase() {
+      return {
+        user_profile: [
+          {
+            id: 1,
+            traveler_name: 'Nguyễn Xuân Trường',
+            emergency_phone: '0988.123.456',
+            default_transport: 'Xe máy',
+            travel_styles: 'Thiên nhiên, Ẩm thực, Chụp ảnh, Tiết kiệm'
+          }
+        ],
+        places: [
+          { id: 101, name: 'Khu du lịch sinh thái Tràng An', province: 'Ninh Bình', category: 'Thiên nhiên', estimated_cost: 250000, open_time: '07:00 - 16:30', address: 'Hoa Lư, Ninh Bình', lat: 20.2506, lng: 105.9380 },
+          { id: 102, name: 'Nhà hàng Dê núi Chính Thư', province: 'Ninh Bình', category: 'Ẩm thực', estimated_cost: 150000, open_time: '09:00 - 21:30', address: 'Trường Yên, Hoa Lư, Ninh Bình', lat: 20.2685, lng: 105.9265 },
+          { id: 103, name: 'Hang Múa (Đỉnh Ngọa Long)', province: 'Ninh Bình', category: 'Chụp ảnh', estimated_cost: 100000, open_time: '06:00 - 19:00', address: 'Khê Đầu Hạ, Ninh Xuân, Ninh Bình', lat: 20.2314, lng: 105.9367 },
+          { id: 104, name: 'Tuyệt Tình Cốc (Động Am Tiên)', province: 'Ninh Bình', category: 'Chụp ảnh', estimated_cost: 50000, open_time: '07:30 - 17:30', address: 'Trường Yên, Hoa Lư, Ninh Bình', lat: 20.2738, lng: 105.9154 },
+          { id: 105, name: 'Cố đô Hoa Lư', province: 'Ninh Bình', category: 'Văn hóa', estimated_cost: 20000, open_time: '07:00 - 17:00', address: 'Trường Yên, Hoa Lư, Ninh Bình', lat: 20.2845, lng: 105.9052 },
+          { id: 106, name: 'Phố cổ Hoa Lư (Hồ Kỳ Lân)', province: 'Ninh Bình', category: 'Văn hóa', estimated_cost: 60000, open_time: '07:00 - 23:00', address: 'Núi Kỳ Lân, TP. Ninh Bình', lat: 20.2582, lng: 105.9712 },
+          { id: 107, name: 'Bánh đa cua Bà Cụ Cầu Đất', province: 'Hải Phòng', category: 'Ẩm thực', estimated_cost: 55000, open_time: '06:30 - 21:00', address: '179 Cầu Đất, Ngô Quyền, Hải Phòng', lat: 20.8561, lng: 106.6822 },
+          { id: 108, name: 'Sống lưng khủng long Tà Xùa', province: 'Sơn La', category: 'Thiên nhiên', estimated_cost: 50000, open_time: '05:00 - 18:00', address: 'Háng Đồng, Bắc Yên, Sơn La', lat: 21.3255, lng: 104.4621 }
+        ],
+        trips: [
+          {
+            id: 1,
+            trip_name: 'Vi vu Ninh Bình 2N1Đ',
+            destination: 'Ninh Bình',
+            start_date: '2026-11-14',
+            end_date: '2026-11-15',
+            budget: 1500000,
+            transport: 'Xe máy',
+            status: 'Đang đi',
+            note: 'Đi cùng Nhóm 9 sau tuần bảo vệ đồ án Android'
+          },
+          {
+            id: 2,
+            trip_name: 'Foodtour Hải Phòng Cuối Tuần',
+            destination: 'Hải Phòng',
+            start_date: '2026-11-28',
+            end_date: '2026-11-28',
+            budget: 800000,
+            transport: 'Ô tô',
+            status: 'Sắp đi',
+            note: 'Khám phá ẩm thực đất Cảng trong ngày'
+          },
+          {
+            id: 3,
+            trip_name: 'Săn mây Tà Xùa Mùa Đông',
+            destination: 'Sơn La',
+            start_date: '2026-10-18',
+            end_date: '2026-10-19',
+            budget: 1200000,
+            transport: 'Xe khách',
+            status: 'Hoàn thành',
+            note: 'Chuyến đi kỷ niệm đầu học kỳ'
+          }
+        ],
+        trip_stops: [
+          { id: 201, trip_id: 1, place_id: 105, stop_order: 1, arrival_time: '08:00', note: 'Thăm đền Vua Đinh - Vua Lê buổi sáng mát mẻ' },
+          { id: 202, trip_id: 1, place_id: 101, stop_order: 2, arrival_time: '09:30', note: 'Đi đò Tràng An tuyến 2 (khoảng 3 tiếng)' },
+          { id: 203, trip_id: 1, place_id: 102, stop_order: 3, arrival_time: '12:45', note: 'Ăn trưa đặc sản dê núi & cơm cháy Ninh Bình' },
+          { id: 204, trip_id: 1, place_id: 103, stop_order: 4, arrival_time: '15:00', note: 'Leo 500 bậc đá Hang Múa ngắm hoàng hôn' },
+          { id: 205, trip_id: 1, place_id: 106, stop_order: 5, arrival_time: '19:00', note: 'Dạo Phố cổ Hoa Lư chụp ảnh tháp Bạc buổi tối' },
+          { id: 206, trip_id: 2, place_id: 107, stop_order: 1, arrival_time: '09:00', note: 'Ăn sáng bánh đa cua chuẩn vị Hải Phòng' },
+          { id: 207, trip_id: 3, place_id: 108, stop_order: 1, arrival_time: '05:30', note: 'Đón bình minh và săn biển mây Tà Xùa' }
+        ],
+        expenses: [
+          { id: 301, trip_id: 1, title: 'Đổ xăng xe máy khứ hồi Hà Nội - Ninh Bình', category: 'Xăng xe', amount: 120000, spent_date: '2026-11-14' },
+          { id: 302, trip_id: 1, title: 'Vé đò Tràng An + Vé Cố đô Hoa Lư', category: 'Vé tham quan', amount: 270000, spent_date: '2026-11-14' },
+          { id: 303, trip_id: 1, title: 'Ăn trưa Dê núi Chính Thư (chia đầu người)', category: 'Ăn uống', amount: 180000, spent_date: '2026-11-14' },
+          { id: 304, trip_id: 1, title: 'Vé Hang Múa + gửi xe + nước mía', category: 'Vé tham quan', amount: 130000, spent_date: '2026-11-14' },
+          { id: 305, trip_id: 1, title: 'Homestay Ninh Bình 1 đêm', category: 'Khách sạn', amount: 280000, spent_date: '2026-11-14' },
+          { id: 306, trip_id: 2, title: 'Đặt cọc xe Limousine Hà Nội - Hải Phòng', category: 'Xăng xe', amount: 250000, spent_date: '2026-11-28' },
+          { id: 307, trip_id: 3, title: 'Tổng chi phí chuyến Tà Xùa', category: 'Khác', amount: 1150000, spent_date: '2026-10-19' }
+        ],
+        internal_files: [
+          {
+            filename: 'hoa_don_trip_1.txt',
+            updated_at: '14/11/2026 19:30',
+            size: '1.2 KB',
+            content: `=== BÁO CÁO CHI TIÊU CHUYẾN ĐI (TRIPWEAVE) ===\nChuyến đi: Vi vu Ninh Bình 2N1Đ (Ninh Bình)\nNgày đi: 2026-11-14 -> 2026-11-15\nNgân sách dự kiến: 1.500.000đ\nTổng đã chi: 980.000đ (Còn dư: 520.000đ)\n--------------------------------------------\n1. [Xăng xe] Đổ xăng xe máy khứ hồi: 120.000đ\n2. [Vé tham quan] Vé đò Tràng An + Hoa Lư: 270.000đ\n3. [Ăn uống] Ăn trưa Dê núi Chính Thư: 180.000đ\n4. [Vé tham quan] Vé Hang Múa + nước: 130.000đ\n5. [Khách sạn] Homestay Ninh Bình 1 đêm: 280.000đ`
+          },
+          {
+            filename: 'backup_tripweave.txt',
+            updated_at: '14/11/2026 09:00',
+            size: '2.4 KB',
+            content: `=== FILE SAO LƯU CẤU HÌNH & CSDL TRIPWEAVE ===\nChủ sổ tay: Nguyễn Xuân Trường (SĐT: 0988.123.456)\nSở thích: Thiên nhiên, Ẩm thực, Chụp ảnh, Tiết kiệm\nSố chuyến đi đã lưu: 3 chuyến\nSố địa điểm POI: 8 địa điểm`
+          }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // 3. HELPER UTILITIES (FORMATTERS, TOAST, LOGCAT)
+    // =========================================================================
+    function formatVnd(amount) {
+      return Number(amount || 0).toLocaleString('vi-VN') + 'đ';
+    }
+
+    let toastTimer = null;
+    function showAndroidToast(message, iconType = 'success') {
+      const toast = document.getElementById('android-toast');
+      const textEl = document.getElementById('android-toast-text');
+      const iconEl = document.getElementById('android-toast-icon');
+      if (!toast || !textEl) return;
+
+      textEl.textContent = message;
+      if (iconType === 'intent') {
+        iconEl.className = 'fa-solid fa-paper-plane text-teal-300 text-sm shrink-0';
+      } else if (iconType === 'file') {
+        iconEl.className = 'fa-solid fa-file-circle-check text-amber-300 text-sm shrink-0';
+      } else if (iconType === 'delete') {
+        iconEl.className = 'fa-solid fa-trash-can text-rose-400 text-sm shrink-0';
+      } else {
+        iconEl.className = 'fa-solid fa-circle-check text-emerald-400 text-sm shrink-0';
+      }
+
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 3000);
+    }
+
+    function logToLogcat(tag, message, colorClass = 'text-emerald-300') {
+      const consoleEl = document.getElementById('logcat-console');
+      if (!consoleEl) return;
+      const now = new Date();
+      const timeStr = now.toTimeString().split(' ')[0];
+      const line = document.createElement('div');
+      line.className = 'border-l-2 border-emerald-500/40 pl-2 py-0.5';
+      line.innerHTML = `<span class="text-slate-500">[${timeStr}]</span> <span class="font-bold text-amber-400">${tag}:</span> <span class="${colorClass}">${message}</span>`;
+      consoleEl.prepend(line);
+    }
+
+    function clearLogcat() {
+      const consoleEl = document.getElementById('logcat-console');
+      if (consoleEl) consoleEl.innerHTML = '';
+      logToLogcat('System', 'Logcat cleared. Ready for new SQLite / Intent / File events.');
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+    }
+
+    function toggleOptionsMenu() {
+      const menu = document.getElementById('android-options-menu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & RIGHT-PANEL SYNCHRONIZATION
+    // =========================================================================
+    function switchTab(tabName) {
+      uiState.activeTab = tabName;
+      const allTabs = ['trips', 'stops', 'places', 'expenses', 'profile'];
+
+      allTabs.forEach(t => {
+        const screen = document.getElementById(`screen-${t}`);
+        const bnav = document.getElementById(`bnav-${t}`);
+        const topPill = document.getElementById(`top-pill-${t}`);
+
+        if (t === tabName) {
+          screen?.classList.remove('hidden');
+          if (bnav) bnav.className = 'flex flex-col items-center justify-center py-1.5 rounded-2xl bg-emerald-50 text-emerald-700 font-extrabold transition';
+          if (topPill) topPill.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white transition';
+        } else {
+          screen?.classList.add('hidden');
+          if (bnav) bnav.className = 'flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-emerald-600 font-semibold transition';
+          if (topPill) topPill.className = 'px-2.5 py-1 rounded-lg text-emerald-800 hover:bg-emerald-100 transition';
+        }
+      });
+
+      // Update AppBar Title & Subtitle
+      const meta = TEAM_MODULES.find(m => m.tab === tabName) || TEAM_MODULES[0];
+      document.getElementById('appbar-icon').className = `fa-solid ${meta.icon} text-white text-base`;
+      document.getElementById('appbar-title').textContent = `${meta.moduleNo}: ${meta.role}`;
+      document.getElementById('appbar-subtitle').textContent = `Phụ trách: ${meta.member} • ${meta.javaClasses}`;
+
+      // Sync SQLite Inspector Table to match current module
+      switchSqliteTableView(meta.table);
+      renderRightInspectorPanel();
+    }
+
+    function renderRightInspectorPanel() {
+      const activeMeta = TEAM_MODULES.find(m => m.tab === uiState.activeTab) || TEAM_MODULES[0];
+
+      // 1. Render 5 Team Member Cards
+      const grid = document.getElementById('team-members-grid');
+      if (grid) {
+        grid.innerHTML = TEAM_MODULES.map(m => {
+          const isCurrent = m.tab === uiState.activeTab;
+          return `
+            <button
+              onclick="switchTab('${m.tab}')"
+              class="text-left p-3 rounded-2xl border transition flex flex-col justify-between ${
+                isCurrent
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-lg shadow-emerald-600/20 scale-[1.02]'
+                  : 'bg-emerald-50/40 hover:bg-emerald-50 border-emerald-100 text-slate-800'
+              }"
+            >
+              <div>
+                <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider ${isCurrent ? 'text-emerald-100' : 'text-emerald-600'}">
+                  <span>${m.moduleNo}</span>
+                  <i class="fa-solid ${m.icon}"></i>
+                </div>
+                <div class="font-display font-extrabold text-xs mt-1 truncate">${m.member}</div>
+                <div class="text-[11px] ${isCurrent ? 'text-emerald-50' : 'text-slate-500'} font-medium mt-0.5">${m.role}</div>
+              </div>
+              <div class="mt-2.5 pt-1.5 border-t ${isCurrent ? 'border-white/20 text-emerald-100' : 'border-emerald-200/60 text-slate-500'} font-mono text-[10px] flex items-center justify-between">
+                <span>Bảng: ${m.table}</span>
+                ${isCurrent ? '<span class="w-2 h-2 rounded-full bg-amber-300 animate-ping"></span>' : ''}
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // 2. Render Lesson Alignment Cards
+      document.getElementById('lesson-map-title').textContent = `${activeMeta.moduleNo} (${activeMeta.member}): ${activeMeta.role} — ${activeMeta.javaClasses}`;
+      document.getElementById('lesson-map-badge').textContent = activeMeta.lessons;
+
+      const cardsContainer = document.getElementById('lesson-map-cards');
+      if (cardsContainer) {
+        cardsContainer.innerHTML = activeMeta.lessonDetails.map(ld => `
+          <div class="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-3 space-y-1">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-600 text-white inline-block">
+              ${ld.badge}
+            </span>
+            <h4 class="font-bold text-slate-900 text-xs pt-0.5">${ld.title}</h4>
+            <p class="text-[11px] text-slate-600 leading-relaxed">${ld.desc}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    function switchSqliteTableView(tableName) {
+      uiState.activeSqliteTable = tableName;
+      ['trips', 'trip_stops', 'places', 'expenses', 'user_profile'].forEach(t => {
+        const btn = document.getElementById(`dbtab-${t}`);
+        if (btn) {
+          btn.className = t === tableName
+            ? 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white transition'
+            : 'px-2.5 py-1 rounded-lg text-slate-600 hover:bg-white transition';
+        }
+      });
+      renderSqliteInspectorTable();
+    }
+
+    function renderSqliteInspectorTable() {
+      const tableName = uiState.activeSqliteTable;
+      const rows = db[tableName] || [];
+      const thead = document.getElementById('sqlite-table-head');
+      const tbody = document.getElementById('sqlite-table-body');
+      if (!thead || !tbody) return;
+
+      if (rows.length === 0) {
+        thead.innerHTML = `<tr><th class="p-2.5">Bảng ${tableName} đang trống (0 bản ghi)</th></tr>`;
+        tbody.innerHTML = '';
+        return;
+      }
+
+      const cols = Object.keys(rows[0]);
+      thead.innerHTML = `<tr>${cols.map(c => `<th class="py-2 px-2.5 font-bold">${c}</th>`).join('')}</tr>`;
+      tbody.innerHTML = rows.map(r => `
+        <tr class="hover:bg-emerald-50/60 transition">
+          ${cols.map(c => `<td class="py-1.5 px-2.5 text-slate-700 truncate max-w-[170px]">${r[c] ?? ''}</td>`).join('')}
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 5. MODULE 3 CRUD: QUẢN LÝ CHUYẾN ĐI (TRIPS - ĐÀO QUANG VINH)
+    // =========================================================================
+    function setTripFilter(status) {
+      uiState.tripStatusFilter = status;
+      document.querySelectorAll('.trip-filter-chip').forEach(btn => {
+        if (btn.dataset.status === status) {
+          btn.className = 'trip-filter-chip text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-600 text-white shadow-sm shrink-0 transition';
+        } else {
+          btn.className = 'trip-filter-chip text-xs font-semibold px-3 py-1.5 rounded-full bg-white text-slate-600 border border-emerald-100 shrink-0 transition';
+        }
+      });
+      renderTripsScreen();
+    }
+
+    function renderTripsScreen() {
+      // Update top summary counters
+      document.getElementById('stat-total-trips').textContent = db.trips.length;
+      document.getElementById('stat-total-stops').textContent = db.trip_stops.length;
+      document.getElementById('stat-total-places').textContent = db.places.length;
+
+      const filtered = db.trips.filter(t => uiState.tripStatusFilter === 'ALL' || t.status === uiState.tripStatusFilter);
+      const container = document.getElementById('trips-list-container');
+      if (!container) return;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-6 text-center border border-emerald-100">
+            <i class="fa-solid fa-suitcase text-emerald-300 text-2xl mb-2"></i>
+            <p class="text-xs font-bold text-slate-700">Chưa có chuyến đi nào ở trạng thái này</p>
+            <button onclick="openTripModal()" class="mt-2 text-xs font-bold text-emerald-600 hover:underline">+ Tạo chuyến đi mới ngay</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(trip => {
+        const tripStopsCount = db.trip_stops.filter(s => s.trip_id === trip.id).length;
+        const tripSpent = db.expenses.filter(e => e.trip_id === trip.id).reduce((sum, e) => sum + Number(e.amount), 0);
+        const pct = Math.min(100, Math.round((tripSpent / Math.max(1, trip.budget)) * 100));
+
+        const statusBadge = trip.status === 'Đang đi'
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+          : (trip.status === 'Sắp đi' ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-slate-100 text-slate-600 border-slate-300');
+
+        const transportIcon = trip.transport === 'Xe máy' ? '🛵' : (trip.transport === 'Ô tô' ? '🚗' : '🚌');
+
+        return `
+          <div class="bg-white rounded-3xl p-4 border border-emerald-100 genz-card-shadow space-y-3 hover:border-emerald-300 transition">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${statusBadge}">${trip.status}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${transportIcon} ${trip.transport}</span>
+                </div>
+                <h3 class="font-display font-extrabold text-sm text-slate-900 mt-1.5">${trip.trip_name}</h3>
+                <p class="text-[11px] text-slate-500 font-medium">
+                  <i class="fa-solid fa-location-dot text-emerald-600 mr-1"></i>${trip.destination} • ${trip.start_date} → ${trip.end_date}
+                </p>
+              </div>
+
+              <!-- Edit / Delete Buttons -->
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openTripModal(${trip.id})" class="w-7 h-7 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs transition" title="Sửa chuyến đi">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button onclick="deleteTrip(${trip.id})" class="w-7 h-7 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-xs transition" title="Xóa chuyến đi">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </div>
+
+            ${trip.note ? `<p class="text-[11px] text-slate-600 bg-emerald-50/50 px-3 py-1.5 rounded-xl border border-emerald-100/80">${trip.note}</p>` : ''}
+
+            <!-- Mini Budget Progress -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] font-semibold">
+                <span class="text-slate-500">Đã chi: <strong class="text-slate-800">${formatVnd(tripSpent)}</strong> / ${formatVnd(trip.budget)}</span>
+                <span class="text-emerald-700 font-bold">${tripStopsCount} điểm dừng</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${tripSpent > trip.budget ? 'bg-rose-500' : 'bg-emerald-500'} rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+
+            <!-- Explicit Intent Navigation Buttons (Bài 5 & 6) -->
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="navigateViaExplicitIntent(${trip.id}, 'stops')" class="bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-800 font-bold text-xs py-2 px-3 rounded-2xl border border-emerald-200 flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-timeline"></i>
+                <span>Lịch trình (${tripStopsCount})</span>
+              </button>
+              <button onclick="navigateViaExplicitIntent(${trip.id}, 'expenses')" class="bg-teal-50 hover:bg-teal-600 hover:text-white text-teal-800 font-bold text-xs py-2 px-3 rounded-2xl border border-teal-200 flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Sổ chi tiêu</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function navigateViaExplicitIntent(tripId, targetTab) {
+      uiState.activeTripId = Number(tripId);
+      const targetActivity = targetTab === 'stops' ? 'ItineraryActivity' : 'ExpenseTrackerActivity';
+      logToLogcat('ExplicitIntent', `Intent i = new Intent(TripListActivity.this, ${targetActivity}.class); i.putExtra("TRIP_ID", ${tripId}); startActivity(i);`, 'text-teal-300');
+      showAndroidToast(`Explicit Intent: putExtra("TRIP_ID", ${tripId}) → ${targetActivity}`, 'intent');
+      renderStopsScreen();
+      renderExpensesScreen();
+      switchTab(targetTab);
+    }
+
+    function openTripModal(tripId = null) {
+      const idInput = document.getElementById('form-trip-id');
+      const nameInput = document.getElementById('form-trip-name');
+      const destInput = document.getElementById('form-trip-dest');
+      const budgetInput = document.getElementById('form-trip-budget');
+      const startInput = document.getElementById('form-trip-start');
+      const endInput = document.getElementById('form-trip-end');
+      const transInput = document.getElementById('form-trip-transport');
+      const statusInput = document.getElementById('form-trip-status');
+      const noteInput = document.getElementById('form-trip-note');
+
+      if (tripId) {
+        const trip = db.trips.find(t => t.id === tripId);
+        if (!trip) return;
+        document.getElementById('modal-trip-title').textContent = 'Cập Nhật Chuyến Đi';
+        idInput.value = trip.id;
+        nameInput.value = trip.trip_name;
+        destInput.value = trip.destination;
+        budgetInput.value = trip.budget;
+        startInput.value = trip.start_date;
+        endInput.value = trip.end_date;
+        transInput.value = trip.transport;
+        statusInput.value = trip.status;
+        noteInput.value = trip.note || '';
+      } else {
+        document.getElementById('modal-trip-title').textContent = 'Tạo Chuyến Đi Mới';
+        idInput.value = '';
+        nameInput.value = '';
+        destInput.value = 'Ninh Bình';
+        budgetInput.value = 1500000;
+        startInput.value = '2026-12-05';
+        endInput.value = '2026-12-06';
+        transInput.value = 'Xe máy';
+        statusInput.value = 'Sắp đi';
+        noteInput.value = '';
+      }
+      openModal('modal-trip');
+    }
+
+    function saveTripForm() {
+      const idVal = document.getElementById('form-trip-id').value;
+      const name = document.getElementById('form-trip-name').value.trim();
+      const dest = document.getElementById('form-trip-dest').value.trim();
+      const budget = Number(document.getElementById('form-trip-budget').value) || 1000000;
+      const start = document.getElementById('form-trip-start').value;
+      const end = document.getElementById('form-trip-end').value;
+      const transport = document.getElementById('form-trip-transport').value;
+      const status = document.getElementById('form-trip-status').value;
+      const note = document.getElementById('form-trip-note').value.trim();
+
+      if (!name || !dest) {
+        showAndroidToast('Vui lòng nhập Tên chuyến đi và Điểm đến!', 'delete');
+        return;
+      }
+
+      if (idVal) {
+        const idx = db.trips.findIndex(t => t.id === Number(idVal));
+        if (idx > -1) {
+          db.trips[idx] = { id: Number(idVal), trip_name: name, destination: dest, start_date: start, end_date: end, budget, transport, status, note };
+          logToLogcat('SQLite (TripDAO)', `UPDATE trips SET trip_name='${name}', budget=${budget}, status='${status}' WHERE id=${idVal};`);
+          showAndroidToast(`Đã cập nhật chuyến đi "${name}"!`);
+        }
+      } else {
+        const newId = db.trips.length > 0 ? Math.max(...db.trips.map(t => t.id)) + 1 : 1;
+        db.trips.unshift({ id: newId, trip_name: name, destination: dest, start_date: start, end_date: end, budget, transport, status, note });
+        uiState.activeTripId = newId;
+        logToLogcat('SQLite (TripDAO)', `INSERT INTO trips (id, trip_name, destination, budget, transport, status) VALUES (${newId}, '${name}', '${dest}', ${budget}, '${transport}', '${status}');`);
+        showAndroidToast(`Đã thêm chuyến đi mới "${name}" vào SQLite!`);
+      }
+
+      closeModal('modal-trip');
+      refreshAllScreens();
+    }
+
+    function deleteTrip(tripId) {
+      const trip = db.trips.find(t => t.id === tripId);
+      db.trips = db.trips.filter(t => t.id !== tripId);
+      db.trip_stops = db.trip_stops.filter(s => s.trip_id !== tripId);
+      db.expenses = db.expenses.filter(e => e.trip_id !== tripId);
+
+      if (uiState.activeTripId === tripId && db.trips.length > 0) {
+        uiState.activeTripId = db.trips[0].id;
+      }
+      logToLogcat('SQLite (TripDAO)', `DELETE FROM trips WHERE id=${tripId}; -- Cascade deleted stops & expenses`, 'text-rose-400');
+      showAndroidToast(`Đã xóa chuyến đi "${trip ? trip.trip_name : tripId}" khỏi SQLite!`, 'delete');
+      refreshAllScreens();
+    }
+
+    // =========================================================================
+    // 6. MODULE 4 CRUD: LỊCH TRÌNH & ĐIỂM DỪNG (TRIP_STOPS - NGUYỄN HỮU HUY)
+    // =========================================================================
+    function onSelectActiveTrip(tripIdVal) {
+      uiState.activeTripId = Number(tripIdVal);
+      renderStopsScreen();
+      renderExpensesScreen();
+    }
+
+    function populateTripSpinners() {
+      const spinners = [document.getElementById('stops-trip-spinner'), document.getElementById('expenses-trip-spinner')];
+      spinners.forEach(sp => {
+        if (!sp) return;
+        sp.innerHTML = db.trips.map(t =>
+          `<option value="${t.id}" ${t.id === uiState.activeTripId ? 'selected' : ''}>🎒 ${t.trip_name} (${t.destination})</option>`
+        ).join('');
+      });
+    }
+
+    function renderStopsScreen() {
+      populateTripSpinners();
+      const activeTrip = db.trips.find(t => t.id === uiState.activeTripId) || db.trips[0];
+      if (!activeTrip) return;
+
+      // Filter and sort stops by stop_order ASC
+      const stops = db.trip_stops
+        .filter(s => s.trip_id === activeTrip.id)
+        .sort((a, b) => a.stop_order - b.stop_order);
+
+      // SQLite JOIN simulation with places
+      let totalTicketEstimated = 0;
+      const joinedStops = stops.map(s => {
+        const place = db.places.find(p => p.id === s.place_id) || {
+          name: 'Địa điểm đã xóa',
+          province: activeTrip.destination,
+          category: 'Khác',
+          estimated_cost: 0,
+          open_time: '--:--',
+          lat: 20.2506,
+          lng: 105.9380
+        };
+        totalTicketEstimated += Number(place.estimated_cost || 0);
+        return { ...s, place };
+      });
+
+      document.getElementById('stops-est-ticket-total').textContent = formatVnd(totalTicketEstimated);
+      document.getElementById('stops-trip-budget-label').textContent = formatVnd(activeTrip.budget);
+      document.getElementById('stops-count-label').textContent = joinedStops.length;
+
+      const container = document.getElementById('stops-timeline-container');
+      if (!container) return;
+
+      if (joinedStops.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-6 text-center border border-emerald-100 ml-4">
+            <i class="fa-solid fa-map-pin text-emerald-300 text-2xl mb-2"></i>
+            <p class="text-xs font-bold text-slate-700">Chuyến đi này chưa có điểm dừng nào</p>
+            <button onclick="openStopModal()" class="mt-2 text-xs font-bold text-emerald-600 hover:underline">+ Thêm điểm dừng đầu tiên</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = joinedStops.map((item, idx) => `
+        <div class="relative pl-9">
+          <!-- Timeline Order Badge -->
+          <div class="absolute left-0.5 top-3 w-7 h-7 rounded-2xl genz-header-gradient text-white font-display font-extrabold text-xs flex items-center justify-center shadow-md border-2 border-white">
+            ${idx + 1}
+          </div>
+
+          <div class="bg-white rounded-3xl p-3.5 border border-emerald-100 genz-card-shadow space-y-2 hover:border-emerald-300 transition">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-mono font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-lg">
+                    🕒 ${item.arrival_time}
+                  </span>
+                  <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-lg">
+                    ${item.place.category}
+                  </span>
+                </div>
+                <h4 class="font-display font-extrabold text-xs sm:text-sm text-slate-900 mt-1">${item.place.name}</h4>
+              </div>
+
+              <!-- ContextMenu Actions: Up / Down / Edit / Delete -->
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="moveStopOrder(${item.id}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-600 disabled:opacity-30 text-[10px]" title="Đẩy lên (Move Up)">
+                  <i class="fa-solid fa-arrow-up"></i>
+                </button>
+                <button onclick="moveStopOrder(${item.id}, 1)" ${idx === joinedStops.length - 1 ? 'disabled' : ''} class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-600 disabled:opacity-30 text-[10px]" title="Đẩy xuống (Move Down)">
+                  <i class="fa-solid fa-arrow-down"></i>
+                </button>
+                <button onclick="openStopModal(${item.id})" class="w-6 h-6 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[10px]" title="Sửa giờ/ghi chú">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button onclick="deleteStop(${item.id})" class="w-6 h-6 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px]" title="Xóa điểm dừng">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </div>
+
+            ${item.note ? `<p class="text-[11px] text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-100">${item.note}</p>` : ''}
+
+            <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-[11px]">
+              <span class="text-slate-500">Vé dự kiến: <strong class="text-emerald-700">${formatVnd(item.place.estimated_cost)}</strong></span>
+              <button onclick="openImplicitIntentMap(${item.place.id})" class="text-emerald-600 hover:text-emerald-800 font-bold flex items-center gap-1">
+                <i class="fa-solid fa-diamond-turn-right"></i>
+                <span>Mở Maps (Intent)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openStopModal(stopId = null) {
+      const placeSelect = document.getElementById('form-stop-place-id');
+      if (placeSelect) {
+        placeSelect.innerHTML = db.places.map(p =>
+          `<option value="${p.id}">${p.name} (${p.province} • ${formatVnd(p.estimated_cost)})</option>`
+        ).join('');
+      }
+
+      const idInput = document.getElementById('form-stop-id');
+      const timeInput = document.getElementById('form-stop-time');
+      const orderInput = document.getElementById('form-stop-order');
+      const noteInput = document.getElementById('form-stop-note');
+
+      if (stopId) {
+        const stop = db.trip_stops.find(s => s.id === stopId);
+        if (!stop) return;
+        document.getElementById('modal-stop-title').textContent = 'Cập Nhật Điểm Dừng';
+        idInput.value = stop.id;
+        placeSelect.value = stop.place_id;
+        timeInput.value = stop.arrival_time;
+        orderInput.value = stop.stop_order;
+        noteInput.value = stop.note || '';
+      } else {
+        const currentStops = db.trip_stops.filter(s => s.trip_id === uiState.activeTripId);
+        document.getElementById('modal-stop-title').textContent = 'Thêm Điểm Dừng Vào Lịch Trình';
+        idInput.value = '';
+        timeInput.value = '10:00';
+        orderInput.value = currentStops.length + 1;
+        noteInput.value = '';
+      }
+      openModal('modal-stop');
+    }
+
+    function saveStopForm() {
+      const idVal = document.getElementById('form-stop-id').value;
+      const placeId = Number(document.getElementById('form-stop-place-id').value);
+      const arrivalTime = document.getElementById('form-stop-time').value || '08:00';
+      const stopOrder = Number(document.getElementById('form-stop-order').value) || 1;
+      const note = document.getElementById('form-stop-note').value.trim();
+
+      if (idVal) {
+        const idx = db.trip_stops.findIndex(s => s.id === Number(idVal));
+        if (idx > -1) {
+          db.trip_stops[idx] = { ...db.trip_stops[idx], place_id: placeId, arrival_time: arrivalTime, stop_order: stopOrder, note };
+          logToLogcat('SQLite (StopDAO)', `UPDATE trip_stops SET place_id=${placeId}, arrival_time='${arrivalTime}', stop_order=${stopOrder} WHERE id=${idVal};`);
+          showAndroidToast('Đã cập nhật điểm dừng trong lịch trình!');
+        }
+      } else {
+        const newId = db.trip_stops.length > 0 ? Math.max(...db.trip_stops.map(s => s.id)) + 1 : 201;
+        db.trip_stops.push({
+          id: newId,
+          trip_id: uiState.activeTripId,
+          place_id: placeId,
+          stop_order: stopOrder,
+          arrival_time: arrivalTime,
+          note
+        });
+        logToLogcat('SQLite (StopDAO)', `INSERT INTO trip_stops (id, trip_id, place_id, stop_order, arrival_time) VALUES (${newId}, ${uiState.activeTripId}, ${placeId}, ${stopOrder}, '${arrivalTime}');`);
+        showAndroidToast('Đã thêm điểm dừng mới và tính lại tổng giá vé!');
+      }
+
+      closeModal('modal-stop');
+      refreshAllScreens();
+    }
+
+    function moveStopOrder(stopId, direction) {
+      const stops = db.trip_stops
+        .filter(s => s.trip_id === uiState.activeTripId)
+        .sort((a, b) => a.stop_order - b.stop_order);
+
+      const idx = stops.findIndex(s => s.id === stopId);
+      const swapIdx = idx + direction;
+      if (idx < 0 || swapIdx < 0 || swapIdx >= stops.length) return;
+
+      const tempOrder = stops[idx].stop_order;
+      stops[idx].stop_order = stops[swapIdx].stop_order;
+      stops[swapIdx].stop_order = tempOrder;
+
+      logToLogcat('ContextMenu (StopDAO)', `UPDATE trip_stops SET stop_order=${stops[idx].stop_order} WHERE id=${stopId}; -- Swapped stop order`);
+      showAndroidToast('Đã đổi thứ tự điểm dừng qua ContextMenu!');
+      refreshAllScreens();
+    }
+
+    function deleteStop(stopId) {
+      db.trip_stops = db.trip_stops.filter(s => s.id !== stopId);
+      logToLogcat('SQLite (StopDAO)', `DELETE FROM trip_stops WHERE id=${stopId};`, 'text-rose-400');
+      showAndroidToast('Đã xóa điểm dừng khỏi lịch trình!', 'delete');
+      refreshAllScreens();
+    }
+
+    // =========================================================================
+    // 7. MODULE 2 CRUD: KHO ĐỊA ĐIỂM POI & IMPLICIT INTENT MAPS (LÊ ĐỨC THẮNG)
+    // =========================================================================
+    function setPlaceCategoryFilter(cat) {
+      uiState.placeCategoryFilter = cat;
+      document.querySelectorAll('.place-cat-chip').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'place-cat-chip text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-600 text-white shrink-0 transition';
+        } else {
+          btn.className = 'place-cat-chip text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0 transition';
+        }
+      });
+      renderPlacesScreen();
+    }
+
+    function renderPlacesScreen() {
+      const keyword = (document.getElementById('place-search-input')?.value || '').trim().toLowerCase();
+      const province = document.getElementById('place-province-spinner')?.value || 'ALL';
+      const cat = uiState.placeCategoryFilter;
+
+      const filtered = db.places.filter(p => {
+        const matchProv = province === 'ALL' || p.province === province;
+        const matchCat = cat === 'ALL' || p.category === cat;
+        const matchKw = !keyword || p.name.toLowerCase().includes(keyword) || p.address.toLowerCase().includes(keyword);
+        return matchProv && matchCat && matchKw;
+      });
+
+      const container = document.getElementById('places-list-container');
+      if (!container) return;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-6 text-center border border-emerald-100">
+            <i class="fa-solid fa-magnifying-glass-location text-emerald-300 text-2xl mb-2"></i>
+            <p class="text-xs font-bold text-slate-700">Không tìm thấy địa điểm phù hợp</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(place => `
+        <div class="bg-white rounded-3xl p-3.5 border border-emerald-100 genz-card-shadow space-y-2 hover:border-emerald-300 transition">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  📍 ${place.province}
+                </span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600">
+                  ${place.category}
+                </span>
+              </div>
+              <h3 class="font-display font-extrabold text-xs sm:text-sm text-slate-900 mt-1.5">${place.name}</h3>
+              <p class="text-[11px] text-slate-500">${place.address}</p>
+            </div>
+
+            <!-- Edit & Delete Place -->
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="openPlaceModal(${place.id})" class="w-7 h-7 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button onclick="deletePlace(${place.id})" class="w-7 h-7 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-xs">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+            <div>
+              <span class="text-[10px] text-slate-400 block">Giá vé / Chi phí ước tính</span>
+              <strong class="text-emerald-700 font-extrabold">${formatVnd(place.estimated_cost)}</strong>
+              <span class="text-[10px] text-slate-400 ml-1">• 🕒 ${place.open_time}</span>
+            </div>
+
+            <!-- Implicit Intent Button to Open Google Maps (Bài 5 & 6) -->
+            <button onclick="openImplicitIntentMap(${place.id})" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-location-arrow"></i>
+              <span>Chỉ đường Maps</span>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openPlaceModal(placeId = null) {
+      const idInput = document.getElementById('form-place-id');
+      const nameInput = document.getElementById('form-place-name');
+      const provInput = document.getElementById('form-place-province');
+      const catInput = document.getElementById('form-place-category');
+      const costInput = document.getElementById('form-place-cost');
+      const hoursInput = document.getElementById('form-place-hours');
+      const addrInput = document.getElementById('form-place-address');
+
+      if (placeId) {
+        const p = db.places.find(x => x.id === placeId);
+        if (!p) return;
+        document.getElementById('modal-place-title').textContent = 'Cập Nhật Địa Điểm Du Lịch';
+        idInput.value = p.id;
+        nameInput.value = p.name;
+        provInput.value = p.province;
+        catInput.value = p.category;
+        costInput.value = p.estimated_cost;
+        hoursInput.value = p.open_time;
+        addrInput.value = p.address;
+      } else {
+        document.getElementById('modal-place-title').textContent = 'Thêm Địa Điểm Du Lịch Mới';
+        idInput.value = '';
+        nameInput.value = '';
+        provInput.value = 'Ninh Bình';
+        catInput.value = 'Thiên nhiên';
+        costInput.value = 100000;
+        hoursInput.value = '07:00 - 17:30';
+        addrInput.value = '';
+      }
+      openModal('modal-place');
+    }
+
+    function savePlaceForm() {
+      const idVal = document.getElementById('form-place-id').value;
+      const name = document.getElementById('form-place-name').value.trim();
+      const province = document.getElementById('form-place-province').value.trim() || 'Ninh Bình';
+      const category = document.getElementById('form-place-category').value;
+      const cost = Number(document.getElementById('form-place-cost').value) || 0;
+      const openTime = document.getElementById('form-place-hours').value.trim() || '07:00 - 18:00';
+      const address = document.getElementById('form-place-address').value.trim() || province;
+
+      if (!name) {
+        showAndroidToast('Vui lòng nhập tên địa điểm!', 'delete');
+        return;
+      }
+
+      if (idVal) {
+        const idx = db.places.findIndex(p => p.id === Number(idVal));
+        if (idx > -1) {
+          db.places[idx] = { ...db.places[idx], name, province, category, estimated_cost: cost, open_time: openTime, address };
+          logToLogcat('SQLite (PlaceDAO)', `UPDATE places SET name='${name}', estimated_cost=${cost} WHERE id=${idVal};`);
+          showAndroidToast(`Đã cập nhật địa điểm "${name}"!`);
+        }
+      } else {
+        const newId = db.places.length > 0 ? Math.max(...db.places.map(p => p.id)) + 1 : 101;
+        db.places.unshift({
+          id: newId,
+          name,
+          province,
+          category,
+          estimated_cost: cost,
+          open_time: openTime,
+          address,
+          lat: 20.255 + (Math.random() * 0.04 - 0.02),
+          lng: 105.935 + (Math.random() * 0.04 - 0.02)
+        });
+        logToLogcat('SQLite (PlaceDAO)', `INSERT INTO places (id, name, province, category, estimated_cost) VALUES (${newId}, '${name}', '${province}', '${category}', ${cost});`);
+        showAndroidToast(`Đã thêm "${name}" vào kho địa điểm!`);
+      }
+
+      closeModal('modal-place');
+      refreshAllScreens();
+    }
+
+    function deletePlace(placeId) {
+      const p = db.places.find(x => x.id === placeId);
+      db.places = db.places.filter(x => x.id !== placeId);
+      logToLogcat('SQLite (PlaceDAO)', `DELETE FROM places WHERE id=${placeId};`, 'text-rose-400');
+      showAndroidToast(`Đã xóa địa điểm "${p ? p.name : placeId}"!`, 'delete');
+      refreshAllScreens();
+    }
+
+    // Implicit Intent Map Preview (Leaflet)
+    let intentLeafletMap = null;
+    let intentMarker = null;
+
+    function openImplicitIntentMap(placeId) {
+      const place = db.places.find(p => p.id === placeId) || db.places[0];
+      if (!place) return;
+
+      const encodedQuery = encodeURIComponent(`${place.name}, ${place.province}`);
+      const uriStr = `geo:${place.lat || 20.2506},${place.lng || 105.9380}?q=${encodedQuery}`;
+
+      document.getElementById('map-intent-place-name').textContent = `${place.name} (${place.province})`;
+      document.getElementById('map-intent-java-code').textContent = `Uri gmmIntentUri = Uri.parse("${uriStr}");`;
+      document.getElementById('map-intent-external-link').href = `https://www.google.com/maps/search/?api=1&query=${encodedQuery}`;
+
+      logToLogcat('ImplicitIntent', `Intent(Intent.ACTION_VIEW, Uri.parse("${uriStr}")) -> Google Maps`, 'text-teal-300');
+      showAndroidToast(`Implicit Intent: Mở bản đồ "${place.name}"`, 'intent');
+
+      openModal('modal-map-intent');
+
+      setTimeout(() => {
+        const lat = place.lat || 20.2506;
+        const lng = place.lng || 105.9380;
+        if (!intentLeafletMap) {
+          intentLeafletMap = L.map('intent-osm-map').setView([lat, lng], 13);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 18,
+            attribution: '© OpenStreetMap'
+          }).addTo(intentLeafletMap);
+        } else {
+          intentLeafletMap.invalidateSize();
+          intentLeafletMap.setView([lat, lng], 13);
+        }
+        if (intentMarker) intentLeafletMap.removeLayer(intentMarker);
+        intentMarker = L.marker([lat, lng]).addTo(intentLeafletMap)
+          .bindPopup(`<strong>${place.name}</strong><br>${place.address}<br>Giá vé: ${formatVnd(place.estimated_cost)}`)
+          .openPopup();
+      }, 150);
+    }
+
+    // =========================================================================
+    // 8. MODULE 5 CRUD: SỔ CHI TIÊU & XUẤT FILE (EXPENSES - LÊ TIẾN HƯNG)
+    // =========================================================================
+    function renderExpensesScreen() {
+      populateTripSpinners();
+      const activeTrip = db.trips.find(t => t.id === uiState.activeTripId) || db.trips[0];
+      if (!activeTrip) return;
+
+      const expenses = db.expenses.filter(e => e.trip_id === activeTrip.id);
+      const totalSpent = expenses.reduce((sum, e) => sum + Number(e.amount), 0);
+      const budget = Number(activeTrip.budget) || 1;
+      const pct = Math.round((totalSpent / budget) * 100);
+      const diff = budget - totalSpent;
+
+      document.getElementById('exp-total-spent').textContent = formatVnd(totalSpent);
+      document.getElementById('exp-trip-budget').textContent = formatVnd(budget);
+      document.getElementById('exp-percent-label').textContent = `Đã dùng ${pct}% ngân sách`;
+      document.getElementById('expenses-count-label').textContent = expenses.length;
+
+      const remLabel = document.getElementById('exp-remaining-label');
+      const progBar = document.getElementById('exp-progress-bar');
+      const statusPill = document.getElementById('expense-status-pill');
+
+      progBar.style.width = `${Math.min(100, pct)}%`;
+      if (pct > 100) {
+        progBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-300';
+        remLabel.textContent = `Vượt ngân sách: ${formatVnd(Math.abs(diff))}`;
+        statusPill.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700';
+        statusPill.textContent = '⚠️ Vượt ngân sách!';
+      } else if (pct >= 80) {
+        progBar.className = 'h-full bg-amber-400 rounded-full transition-all duration-300';
+        remLabel.textContent = `Còn dư: ${formatVnd(diff)}`;
+        statusPill.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        statusPill.textContent = '⚡ Sắp chạm trần (>80%)';
+      } else {
+        progBar.className = 'h-full bg-emerald-400 rounded-full transition-all duration-300';
+        remLabel.textContent = `Còn dư: ${formatVnd(diff)}`;
+        statusPill.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        statusPill.textContent = '✅ Chi tiêu an toàn';
+      }
+
+      const container = document.getElementById('expenses-list-container');
+      if (!container) return;
+
+      const catIcons = {
+        'Ăn uống': '🍲',
+        'Vé tham quan': '🎟️',
+        'Xăng xe': '⛽',
+        'Khách sạn': '🏨',
+        'Khác': '🛍️'
+      };
+
+      if (expenses.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-6 text-center border border-emerald-100">
+            <i class="fa-solid fa-receipt text-emerald-300 text-2xl mb-2"></i>
+            <p class="text-xs font-bold text-slate-700">Chưa có khoản chi thực tế nào</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = expenses.map(exp => `
+        <div class="bg-white rounded-2xl p-3.5 border border-emerald-100 genz-card-shadow flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-base shrink-0">
+              ${catIcons[exp.category] || '💸'}
+            </div>
+            <div class="min-w-0">
+              <h4 class="font-bold text-xs text-slate-900 truncate">${exp.title}</h4>
+              <p class="text-[10px] text-slate-400 font-semibold">${exp.category} • 📅 ${exp.spent_date}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <strong class="text-xs font-extrabold text-emerald-700">${formatVnd(exp.amount)}</strong>
+            <button onclick="openExpenseModal(${exp.id})" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[10px]">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+            <button onclick="deleteExpense(${exp.id})" class="w-6 h-6 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px]">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openExpenseModal(expId = null) {
+      const idInput = document.getElementById('form-expense-id');
+      const titleInput = document.getElementById('form-expense-title');
+      const catInput = document.getElementById('form-expense-cat');
+      const amountInput = document.getElementById('form-expense-amount');
+      const dateInput = document.getElementById('form-expense-date');
+
+      if (expId) {
+        const exp = db.expenses.find(e => e.id === expId);
+        if (!exp) return;
+        document.getElementById('modal-expense-title').textContent = 'Cập Nhật Khoản Chi Tiêu';
+        idInput.value = exp.id;
+        titleInput.value = exp.title;
+        catInput.value = exp.category;
+        amountInput.value = exp.amount;
+        dateInput.value = exp.spent_date;
+      } else {
+        document.getElementById('modal-expense-title').textContent = 'Ghi Khoản Chi Tiêu Thực Tế';
+        idInput.value = '';
+        titleInput.value = '';
+        catInput.value = 'Ăn uống';
+        amountInput.value = '';
+        dateInput.value = '2026-11-14';
+      }
+      openModal('modal-expense');
+    }
+
+    function saveExpenseForm() {
+      const idVal = document.getElementById('form-expense-id').value;
+      const title = document.getElementById('form-expense-title').value.trim();
+      const category = document.getElementById('form-expense-cat').value;
+      const amount = Number(document.getElementById('form-expense-amount').value);
+      const spentDate = document.getElementById('form-expense-date').value || '2026-11-14';
+
+      if (!title || !amount || amount <= 0) {
+        showAndroidToast('Vui lòng nhập tên khoản chi và số tiền hợp lệ!', 'delete');
+        return;
+      }
+
+      if (idVal) {
+        const idx = db.expenses.findIndex(e => e.id === Number(idVal));
+        if (idx > -1) {
+          db.expenses[idx] = { ...db.expenses[idx], title, category, amount, spent_date: spentDate };
+          logToLogcat('SQLite (ExpenseDAO)', `UPDATE expenses SET title='${title}', amount=${amount} WHERE id=${idVal};`);
+          showAndroidToast('Đã cập nhật khoản chi tiêu!');
+        }
+      } else {
+        const newId = db.expenses.length > 0 ? Math.max(...db.expenses.map(e => e.id)) + 1 : 301;
+        db.expenses.unshift({
+          id: newId,
+          trip_id: uiState.activeTripId,
+          title,
+          category,
+          amount,
+          spent_date: spentDate
+        });
+        logToLogcat('SQLite (ExpenseDAO)', `INSERT INTO expenses (id, trip_id, title, category, amount) VALUES (${newId}, ${uiState.activeTripId}, '${title}', '${category}', ${amount});`);
+        showAndroidToast(`Đã ghi khoản chi "${title}" (${formatVnd(amount)})!`);
+      }
+
+      closeModal('modal-expense');
+      refreshAllScreens();
+    }
+
+    function deleteExpense(expId) {
+      db.expenses = db.expenses.filter(e => e.id !== expId);
+      logToLogcat('SQLite (ExpenseDAO)', `DELETE FROM expenses WHERE id=${expId};`, 'text-rose-400');
+      showAndroidToast('Đã xóa khoản chi tiêu!', 'delete');
+      refreshAllScreens();
+    }
+
+    // File I/O Export (Bài 7 & 8: FileOutputStream)
+    function exportCurrentTripToFile() {
+      const trip = db.trips.find(t => t.id === uiState.activeTripId) || db.trips[0];
+      if (!trip) return;
+
+      const expenses = db.expenses.filter(e => e.trip_id === trip.id);
+      const stops = db.trip_stops.filter(s => s.trip_id === trip.id).sort((a, b) => a.stop_order - b.stop_order);
+      const totalSpent = expenses.reduce((sum, e) => sum + Number(e.amount), 0);
+
+      const filename = `hoa_don_trip_${trip.id}.txt`;
+      let content = `=== BÁO CÁO LỊCH TRÌNH & CHI TIÊU (TRIPWEAVE) ===\n`;
+      content += `Chuyến đi: ${trip.trip_name} (${trip.destination})\n`;
+      content += `Thời gian: ${trip.start_date} -> ${trip.end_date} | Phương tiện: ${trip.transport}\n`;
+      content += `Ngân sách dự kiến: ${formatVnd(trip.budget)} | Thực chi: ${formatVnd(totalSpent)}\n`;
+      content += `\n--- LỊCH TRÌNH ĐIỂM DỪNG (${stops.length} điểm) ---\n`;
+      stops.forEach((s, i) => {
+        const p = db.places.find(x => x.id === s.place_id);
+        content += `${i + 1}. [${s.arrival_time}] ${p ? p.name : 'Điểm dừng'} - Vé: ${formatVnd(p ? p.estimated_cost : 0)}\n`;
+      });
+      content += `\n--- CHI TIẾT KHOẢN CHI THỰC TẾ (${expenses.length} khoản) ---\n`;
+      expenses.forEach((e, i) => {
+        content += `${i + 1}. [${e.category}] ${e.title}: ${formatVnd(e.amount)} (${e.spent_date})\n`;
+      });
+
+      const existingIdx = db.internal_files.findIndex(f => f.filename === filename);
+      const fileObj = {
+        filename,
+        updated_at: new Date().toLocaleTimeString('vi-VN'),
+        size: `${Math.max(1, Math.round(content.length / 512 * 10) / 10)} KB`,
+        content
+      };
+      if (existingIdx > -1) db.internal_files[existingIdx] = fileObj;
+      else db.internal_files.unshift(fileObj);
+
+      logToLogcat('FileOutputStream', `FileOutputStream fos = openFileOutput("${filename}", MODE_PRIVATE); fos.write(reportBytes); fos.close();`, 'text-amber-300');
+      showAndroidToast(`FileOutputStream: Đã ghi "${filename}" vào bộ nhớ máy!`, 'file');
+
+      renderProfileScreen();
+      openFileViewerModal(filename);
+    }
+
+    function shareCurrentTripViaIntent() {
+      const trip = db.trips.find(t => t.id === uiState.activeTripId) || db.trips[0];
+      if (!trip) return;
+      logToLogcat('ImplicitIntent', `Intent share = new Intent(Intent.ACTION_SEND); share.setType("text/plain"); share.putExtra(Intent.EXTRA_TEXT, "Lịch trình ${trip.trip_name}"); startActivity(Intent.createChooser(share, "Chia sẻ"));`, 'text-teal-300');
+      showAndroidToast(`ACTION_SEND: Đã mở hộp thoại chia sẻ chuyến "${trip.trip_name}"!`, 'intent');
+    }
+
+    // =========================================================================
+    // 9. MODULE 1 CRUD: HỒ SƠ DU KHÁCH & BỘ NHỚ FILE (NGUYỄN XUÂN TRƯỜNG)
+    // =========================================================================
+    const ALL_STYLE_TAGS = ['Thiên nhiên', 'Ẩm thực', 'Chụp ảnh', 'Tiết kiệm', 'Văn hóa', 'Cắm trại'];
+
+    function renderProfileScreen() {
+      const profile = db.user_profile[0];
+      if (!profile) return;
+
+      document.getElementById('greeting-traveler-name').textContent = profile.traveler_name;
+      document.getElementById('profile-card-name').textContent = profile.traveler_name;
+      document.getElementById('profile-card-sub').textContent = `SĐT khẩn cấp: ${profile.emergency_phone} • Ưu tiên: ${profile.default_transport}`;
+
+      document.getElementById('prof-name-input').value = profile.traveler_name;
+      document.getElementById('prof-phone-input').value = profile.emergency_phone;
+      document.getElementById('prof-transport-input').value = profile.default_transport;
+
+      const selectedStyles = (profile.travel_styles || '').split(',').map(s => s.trim()).filter(Boolean);
+      const chipsEl = document.getElementById('profile-style-chips');
+      if (chipsEl) {
+        chipsEl.innerHTML = ALL_STYLE_TAGS.map(tag => {
+          const active = selectedStyles.includes(tag);
+          return `
+            <button
+              type="button"
+              onclick="toggleProfileStyleTag('${tag}')"
+              class="text-[11px] font-bold px-3 py-1 rounded-full border transition ${
+                active
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-emerald-50'
+              }"
+            >
+              ${active ? '✓ ' : '+ '}${tag}
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Render Internal Storage Files List
+      const filesEl = document.getElementById('internal-files-list');
+      if (filesEl) {
+        filesEl.innerHTML = db.internal_files.map(f => `
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-emerald-50/50 border border-emerald-100 text-xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <i class="fa-solid fa-file-lines text-emerald-600 text-base"></i>
+              <div class="min-w-0">
+                <div class="font-mono font-bold text-slate-800 truncate">${f.filename}</div>
+                <div class="text-[10px] text-slate-400">Cập nhật: ${f.updated_at} • ${f.size}</div>
+              </div>
+            </div>
+            <button onclick="openFileViewerModal('${f.filename}')" class="bg-white hover:bg-emerald-600 hover:text-white text-emerald-700 font-bold text-[11px] px-3 py-1.5 rounded-xl border border-emerald-200 shrink-0 transition">
+              Đọc File
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function toggleProfileStyleTag(tag) {
+      const profile = db.user_profile[0];
+      let list = (profile.travel_styles || '').split(',').map(s => s.trim()).filter(Boolean);
+      if (list.includes(tag)) {
+        list = list.filter(x => x !== tag);
+      } else {
+        list.push(tag);
+      }
+      profile.travel_styles = list.join(', ');
+      renderProfileScreen();
+      renderSqliteInspectorTable();
+    }
+
+    function saveTravelerProfile() {
+      const profile = db.user_profile[0];
+      profile.traveler_name = document.getElementById('prof-name-input').value.trim() || 'Nguyễn Xuân Trường';
+      profile.emergency_phone = document.getElementById('prof-phone-input').value.trim() || '0988.123.456';
+      profile.default_transport = document.getElementById('prof-transport-input').value;
+
+      logToLogcat('SQLite (UserDAO)', `UPDATE user_profile SET traveler_name='${profile.traveler_name}', emergency_phone='${profile.emergency_phone}', default_transport='${profile.default_transport}' WHERE id=1;`);
+      showAndroidToast('Đã cập nhật Hồ sơ cá nhân vào bảng user_profile!');
+      refreshAllScreens();
+    }
+
+    function backupDatabaseToFile() {
+      const profile = db.user_profile[0];
+      const filename = 'backup_tripweave.txt';
+      const content = `=== FILE SAO LƯU TOÀN BỘ CSDL TRIPWEAVE ===\n` +
+        `Thời điểm sao lưu: ${new Date().toLocaleString('vi-VN')}\n` +
+        `Chủ sổ tay: ${profile.traveler_name} (${profile.emergency_phone})\n` +
+        `Phong cách: ${profile.travel_styles}\n` +
+        `--------------------------------------------\n` +
+        `- Tổng số Chuyến đi (trips): ${db.trips.length}\n` +
+        `- Tổng số Điểm dừng (trip_stops): ${db.trip_stops.length}\n` +
+        `- Tổng số Địa điểm POI (places): ${db.places.length}\n` +
+        `- Tổng số Khoản chi (expenses): ${db.expenses.length}\n`;
+
+      const idx = db.internal_files.findIndex(f => f.filename === filename);
+      const fileObj = { filename, updated_at: new Date().toLocaleTimeString('vi-VN'), size: '2.6 KB', content };
+      if (idx > -1) db.internal_files[idx] = fileObj;
+      else db.internal_files.unshift(fileObj);
+
+      logToLogcat('FileOutputStream', `openFileOutput("backup_tripweave.txt", MODE_PRIVATE) -> Ghi thành công ${content.length} bytes.`, 'text-amber-300');
+      showAndroidToast('Đã sao lưu dữ liệu ra file backup_tripweave.txt!', 'file');
+      renderProfileScreen();
+      openFileViewerModal(filename);
+    }
+
+    function openFileViewerModal(filename) {
+      const fileObj = db.internal_files.find(f => f.filename === filename);
+      if (!fileObj) return;
+      uiState.activeFileViewing = fileObj;
+      document.getElementById('file-viewer-filename').textContent = `/data/data/com.haui.tripweave/files/${fileObj.filename}`;
+      document.getElementById('file-viewer-content').textContent = fileObj.content;
+
+      logToLogcat('FileInputStream', `FileInputStream fis = openFileInput("${filename}"); BufferedReader.readLine()...`, 'text-amber-300');
+      openModal('modal-file-viewer');
+    }
+
+    function downloadActiveFileTxt() {
+      if (!uiState.activeFileViewing) return;
+      const blob = new Blob([uiState.activeFileViewing.content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = uiState.activeFileViewing.filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showAndroidToast(`Đã tải file ${uiState.activeFileViewing.filename} về máy!`, 'file');
+    }
+
+    function openAboutDialog() {
+      showAndroidToast('Nhóm 9 HaUI: Xuân Trường, Đức Thắng, Quang Vinh, Hữu Huy, Tiến Hưng');
+    }
+
+    // =========================================================================
+    // 10. GLOBAL REFRESH & INITIALIZATION
+    // =========================================================================
+    function refreshAllScreens() {
+      renderTripsScreen();
+      renderStopsScreen();
+      renderPlacesScreen();
+      renderExpensesScreen();
+      renderProfileScreen();
+      renderSqliteInspectorTable();
+    }
+
+    function resetDemoDatabase() {
+      db = getInitialSeedDatabase();
+      uiState.activeTripId = 1;
+      uiState.tripStatusFilter = 'ALL';
+      uiState.placeCategoryFilter = 'ALL';
+      refreshAllScreens();
+      logToLogcat('DatabaseHelper', 'onUpgrade() -> Khôi phục 5 bảng SQLite (trips, trip_stops, places, expenses, user_profile) về dữ liệu mẫu.', 'text-emerald-400');
+      showAndroidToast('Đã khôi phục CSDL SQLite mẫu ban đầu!');
+    }
+
+    window.onload = function () {
+      db = getInitialSeedDatabase();
+      refreshAllScreens();
+      switchTab('trips');
+      logToLogcat('SQLiteOpenHelper', 'onCreate(SQLiteDatabase db): Đã khởi tạo tripweave.db với 5 bảng độc lập cho Nhóm 9.');
+    };
+  </script>
+</body>
+</html>

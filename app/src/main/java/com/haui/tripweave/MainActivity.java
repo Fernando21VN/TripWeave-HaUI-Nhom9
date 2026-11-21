@@ -1,19 +1,43 @@
 package com.haui.tripweave;
 
-import android.app.Activity;
-import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Button;
-import android.widget.Toast;
-import com.haui.tripweave.ui.expenses.ExpenseActivity;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.haui.tripweave.ui.places.PlaceFragment;
 
-/** Standalone launcher only. Replace with the group's MainActivity during integration. */
-public class MainActivity extends Activity {
-    @Override public void onCreate(Bundle state) {
-        super.onCreate(state);
+public class MainActivity extends AppCompatActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
         DatabaseInstaller.installOnce(this);
         setContentView(R.layout.activity_main);
-        Button btn = findViewById(R.id.btnOpenExpense);
-        btn.setOnClickListener(v -> startActivity(new Intent(this, ExpenseActivity.class)));
+
+        BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation);
+
+        // Set Default Fragment
+        if (savedInstanceState == null) {
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.fragment_container, new PlaceFragment())
+                    .commit();
+            bottomNav.setSelectedItemId(R.id.nav_places);
+        }
+
+        bottomNav.setOnItemSelectedListener(item -> {
+            Fragment selectedFragment = null;
+
+            int itemId = item.getItemId();
+            if (itemId == R.id.nav_places) {
+                selectedFragment = new PlaceFragment();
+            } else {
+                selectedFragment = new BlankFragment(); // Trang trắng theo yêu cầu
+            }
+
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.fragment_container, selectedFragment)
+                    .commit();
+
+            return true;
+        });
     }
 }

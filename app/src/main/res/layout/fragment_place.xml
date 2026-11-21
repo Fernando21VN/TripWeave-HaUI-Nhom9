@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+    <!-- Top Card: Search, Filter -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="2dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <!-- Title & Add Button -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Kho Địa Điểm Du Lịch"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Hỗ trợ Tìm kiếm, Lọc Spinner &amp; Intent Maps"
+                        android:textSize="11sp"
+                        android:textColor="@color/muted"/>
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnAddPlace"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="+ Thêm POI"
+                    android:textSize="12sp"
+                    android:backgroundTint="@color/green"
+                    android:textColor="@color/white"
+                    android:minHeight="0dp"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"/>
+            </LinearLayout>
+
+            <!-- Search & Spinner -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal"
+                android:baselineAligned="false">
+
+                <EditText
+                    android:id="@+id/etSearch"
+                    android:layout_width="0dp"
+                    android:layout_weight="1.5"
+                    android:layout_height="40dp"
+                    android:hint="Tìm Tràng An..."
+                    android:background="@drawable/bg_edittext"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:textSize="13sp"
+                    android:maxLines="1"
+                    android:singleLine="true"/>
+
+                <Spinner
+                    android:id="@+id/spProvince"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_spinner"/>
+            </LinearLayout>
+
+            <!-- Category Chips -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/cgCategories"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <!-- Buttons will be added dynamically or statically -->
+                    <Button android:id="@+id/btnCatAll" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tất cả" style="@style/Widget.AppCompat.Button.Small" android:backgroundTint="@color/green" android:textColor="@color/white"/>
+                    <Button android:id="@+id/btnCatNature" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌿 Thiên nhiên" style="@style/Widget.AppCompat.Button.Small" android:layout_marginStart="4dp" android:backgroundTint="#F1F5F9" android:textColor="@color/muted"/>
+                    <Button android:id="@+id/btnCatFood" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🍲 Ẩm thực" style="@style/Widget.AppCompat.Button.Small" android:layout_marginStart="4dp" android:backgroundTint="#F1F5F9" android:textColor="@color/muted"/>
+                    <Button android:id="@+id/btnCatPhoto" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📸 Chụp ảnh" style="@style/Widget.AppCompat.Button.Small" android:layout_marginStart="4dp" android:backgroundTint="#F1F5F9" android:textColor="@color/muted"/>
+                    <Button android:id="@+id/btnCatCulture" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🏯 Văn hóa" style="@style/Widget.AppCompat.Button.Small" android:layout_marginStart="4dp" android:backgroundTint="#F1F5F9" android:textColor="@color/muted"/>
+                </LinearLayout>
+            </HorizontalScrollView>
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvPlaces"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="16dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"/>
+
+</LinearLayout>

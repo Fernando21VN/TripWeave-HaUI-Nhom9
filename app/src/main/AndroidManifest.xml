@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application android:allowBackup="true" android:label="TripWeave HaUI"
-        android:theme="@style/Theme.TripWeave" android:supportsRtl="true">
+        android:theme="@style/Theme.TripWeaveNhom9" android:supportsRtl="true">
         <activity android:name="com.haui.tripweave.ui.expenses.ExpenseActivity" android:exported="false" />
         <activity android:name=".ui.expenses.ExpenseActivity" android:exported="false" />
         <activity android:name=".MainActivity" android:exported="true">
