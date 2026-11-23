@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/menu_move_up"
+        android:title="Đẩy lên"/>
+    <item
+        android:id="@+id/menu_move_down"
+        android:title="Đẩy xuống"/>
+    <item
+        android:id="@+id/menu_edit"
+        android:title="Sửa giờ / ghi chú"/>
+    <item
+        android:id="@+id/menu_open_map"
+        android:title="Mở Google Maps"/>
+    <item
+        android:id="@+id/menu_delete"
+        android:title="Xóa điểm dừng"/>
+</menu>

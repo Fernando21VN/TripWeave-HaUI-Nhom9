@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="8dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Địa điểm (chọn từ kho POI) *"
+            android:textColor="@color/text"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/spPlace"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="9dp"
+            android:text="Giờ đến dự kiến (HH:mm)"
+            android:textColor="@color/text"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etArrivalTime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clickable="true"
+            android:focusable="false"
+            android:hint="Chạm để chọn giờ" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="9dp"
+            android:text="Ghi chú hoạt động tại điểm dừng"
+            android:textColor="@color/text"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etStopNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="VD: Mua vé tuyến 2, chụp ảnh đầm sen..."
+            android:inputType="textCapSentences|textMultiLine"
+            android:minLines="2" />
+    </LinearLayout>
+</ScrollView>
