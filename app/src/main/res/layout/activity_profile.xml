@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Khung chứa ProfileFragment khi mở Module 1 bằng Activity riêng -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/profileContainer"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/bg"/>

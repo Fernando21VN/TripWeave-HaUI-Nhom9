@@ -4,6 +4,7 @@
         android:theme="@style/Theme.TripWeave" android:supportsRtl="true">
         <activity android:name="com.haui.tripweave.ui.expenses.ExpenseActivity" android:exported="false" />
         <activity android:name=".ui.expenses.ExpenseActivity" android:exported="false" />
+        <activity android:name=".ui.profile.ProfileActivity" android:exported="false" />
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
