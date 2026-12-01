@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="8dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tên chuyến đi *" android:textColor="@color/text" android:textStyle="bold" />
+        <EditText android:id="@+id/etTripName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="VD: Khám phá Ninh Bình" android:inputType="textCapSentences" android:maxLength="100" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Điểm đến *" android:textColor="@color/text" android:textStyle="bold" />
+        <EditText android:id="@+id/etDestination" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="VD: Ninh Bình" android:inputType="textCapSentences" android:maxLength="100" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Ngày đi *" android:textColor="@color/text" android:textStyle="bold" />
+        <EditText android:id="@+id/etStartDate" android:layout_width="match_parent" android:layout_height="wrap_content" android:focusable="false" android:clickable="true" android:hint="Chọn ngày đi" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Ngày về *" android:textColor="@color/text" android:textStyle="bold" />
+        <EditText android:id="@+id/etEndDate" android:layout_width="match_parent" android:layout_height="wrap_content" android:focusable="false" android:clickable="true" android:hint="Chọn ngày về" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Ngân sách (VNĐ)" android:textColor="@color/text" android:textStyle="bold" />
+        <EditText android:id="@+id/etBudget" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:hint="0" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Số người" android:textColor="@color/text" android:textStyle="bold" />
+        <EditText android:id="@+id/etPeopleCount" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:hint="1" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Phương tiện" android:textColor="@color/text" android:textStyle="bold" />
+        <Spinner android:id="@+id/spTransport" android:layout_width="match_parent" android:layout_height="48dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Trạng thái" android:textColor="@color/text" android:textStyle="bold" />
+        <Spinner android:id="@+id/spTripStatus" android:layout_width="match_parent" android:layout_height="48dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Ghi chú" android:textColor="@color/text" android:textStyle="bold" />
+        <EditText android:id="@+id/etTripNote" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Thông tin cần nhớ" android:inputType="textCapSentences|textMultiLine" android:minLines="2" />
+    </LinearLayout>
+</ScrollView>
