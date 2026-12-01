@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Module 1 - Hồ sơ du khách -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/bg" android:fillViewport="true">
+
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+      android:orientation="vertical" android:padding="14dp">
+
+    <!-- Thẻ tóm tắt hồ sơ -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@drawable/bg_header" android:orientation="horizontal"
+        android:gravity="center_vertical" android:padding="16dp">
+      <TextView android:id="@+id/tvProfileAvatar" android:layout_width="56dp" android:layout_height="56dp"
+          android:background="@drawable/bg_profile_avatar" android:gravity="center" android:text="\?"
+          android:textColor="@color/green_dark" android:textSize="20sp" android:textStyle="bold"/>
+      <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+          android:layout_marginStart="14dp" android:orientation="vertical">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Sổ tay cá nhân • Offline SQLite" android:textColor="#D9F8EC" android:textSize="11sp"/>
+        <TextView android:id="@+id/tvProfileCardName" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="2dp" android:text="Chưa có hồ sơ" android:textColor="@color/white"
+            android:textSize="18sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/tvProfileCardSub" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="2dp" android:text="" android:textColor="#E5FFF2" android:textSize="12sp"/>
+      </LinearLayout>
+    </LinearLayout>
+
+    <!-- Form hồ sơ -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:background="@drawable/bg_card"
+        android:orientation="vertical" android:padding="16dp">
+      <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+          android:text="Thông tin du khách" android:textColor="@color/text" android:textSize="16sp" android:textStyle="bold"/>
+
+      <TextView style="@style/ProfileLabel" android:layout_marginTop="14dp" android:text="Họ tên chủ sổ tay *"/>
+      <EditText android:id="@+id/etProfileName" style="@style/ProfileInput"
+          android:hint="Ví dụ: Nguyễn Văn A" android:inputType="textPersonName|textCapWords" android:maxLength="60"/>
+
+      <TextView style="@style/ProfileLabel" android:text="SĐT liên hệ khẩn cấp"/>
+      <EditText android:id="@+id/etProfilePhone" style="@style/ProfileInput"
+          android:hint="Ví dụ: 0988123456" android:inputType="phone" android:maxLength="14"/>
+
+      <TextView style="@style/ProfileLabel" android:text="Phương tiện mặc định"/>
+      <Spinner android:id="@+id/spProfileTransport" android:layout_width="match_parent" android:layout_height="48dp"
+          android:background="@drawable/bg_profile_spinner" android:paddingStart="4dp" android:paddingEnd="40dp"/>
+
+      <TextView style="@style/ProfileLabel" android:text="Phong cách du lịch yêu thích"/>
+      <GridLayout android:id="@+id/gridProfileStyles" android:layout_width="match_parent" android:layout_height="wrap_content"
+          android:columnCount="3" android:useDefaultMargins="false"/>
+
+      <Button android:id="@+id/btnProfileSave" android:layout_width="match_parent" android:layout_height="48dp"
+          android:layout_marginTop="18dp" android:background="@drawable/bg_profile_button"
+          android:stateListAnimator="@null" android:text="Cập nhật hồ sơ" android:textAllCaps="false"
+          android:textColor="@color/white" android:textSize="15sp" android:textStyle="bold"/>
+    </LinearLayout>
+  </LinearLayout>
+</ScrollView>

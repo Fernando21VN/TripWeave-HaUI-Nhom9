@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Module 1 - CHI dung cho ban debug: cho phep lenh adb mo thang ProfileActivity de chay thu.
+     Ban release van giu android:exported="false" nhu main/AndroidManifest.xml. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <activity android:name="com.haui.tripweave.ui.profile.ProfileActivity"
+            android:exported="true" tools:replace="android:exported" />
+    </application>
+</manifest>
