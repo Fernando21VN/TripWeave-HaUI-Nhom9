@@ -6,7 +6,9 @@ import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -17,26 +19,27 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+
 import com.haui.tripweave.R;
 import com.haui.tripweave.database.DatabaseHelper;
 import com.haui.tripweave.database.ExpenseDAO;
 import com.haui.tripweave.model.Expense;
 
+import java.io.File;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Module 5 - Le Tien Hung. Independent Android Java + SQLite expense CRUD.
- * Integration contract: start ExpenseActivity with EXTRA_TRIP_ID (long/int).
- * DatabaseHelper belongs to the team's shared Database module.
- */
-public class ExpenseActivity extends Activity {
+public class ExpenseFragment extends Fragment {
     private static final int REQUEST_SAVE_TXT = 501;
     private static final List<String> CATEGORIES = Arrays.asList(
             "Ăn uống", "Vé tham quan", "Xăng xe", "Khách sạn", "Khác", "Di chuyển");
@@ -55,27 +58,44 @@ public class ExpenseActivity extends Activity {
     private long preferredTripId = -1;
     private String pendingReport;
 
-    @Override protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_expense);
-        helper = new DatabaseHelper(this);
+    public static ExpenseFragment newInstance(long tripId) {
+        ExpenseFragment fragment = new ExpenseFragment();
+        Bundle args = new Bundle();
+        args.putLong(ExpenseContract.EXTRA_TRIP_ID, tripId);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.activity_expense, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View root, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(root, savedInstanceState);
+        
+        helper = new DatabaseHelper(getContext());
         dao = new ExpenseDAO(helper);
-        preferredTripId = getIntent().getLongExtra(ExpenseContract.EXTRA_TRIP_ID, -1L);
-        if (preferredTripId < 0 && getIntent().hasExtra(ExpenseContract.EXTRA_TRIP_ID)) {
-            preferredTripId = getIntent().getIntExtra(ExpenseContract.EXTRA_TRIP_ID, -1);
+        
+        if (getArguments() != null) {
+            preferredTripId = getArguments().getLong(ExpenseContract.EXTRA_TRIP_ID, -1L);
         }
-        spTrips = findViewById(R.id.spTrip);
-        budgetBar = findViewById(R.id.progressBudget);
-        tvSpent = findViewById(R.id.tvSpent);
-        tvBudget = findViewById(R.id.tvBudget);
-        tvRemaining = findViewById(R.id.tvRemaining);
-        tvCount = findViewById(R.id.tvCount);
-        tvEmpty = findViewById(R.id.tvEmpty);
-        listView = findViewById(R.id.lvExpenses);
-        btnAdd = findViewById(R.id.btnAddExpense);
-        btnExport = findViewById(R.id.btnExport);
-        btnShare = findViewById(R.id.btnShare);
-        adapter = new ExpenseAdapter(this, expenses);
+
+        spTrips = root.findViewById(R.id.spTrip);
+        budgetBar = root.findViewById(R.id.progressBudget);
+        tvSpent = root.findViewById(R.id.tvSpent);
+        tvBudget = root.findViewById(R.id.tvBudget);
+        tvRemaining = root.findViewById(R.id.tvRemaining);
+        tvCount = root.findViewById(R.id.tvCount);
+        tvEmpty = root.findViewById(R.id.tvEmpty);
+        listView = root.findViewById(R.id.lvExpenses);
+        btnAdd = root.findViewById(R.id.btnAddExpense);
+        btnExport = root.findViewById(R.id.btnExport);
+        btnShare = root.findViewById(R.id.btnShare);
+        
+        adapter = new ExpenseAdapter(getContext(), expenses);
         listView.setAdapter(adapter);
         listView.setEmptyView(tvEmpty);
         listView.setOnItemClickListener((parent, view, pos, id) -> showExpenseDialog(expenses.get(pos)));
@@ -83,9 +103,11 @@ public class ExpenseActivity extends Activity {
             confirmDelete(expenses.get(pos));
             return true;
         });
+        
         btnAdd.setOnClickListener(v -> showExpenseDialog(null));
         btnExport.setOnClickListener(v -> exportTxt());
         btnShare.setOnClickListener(v -> shareExpenses());
+        
         spTrips.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
                 activeTrip = pos >= 0 && pos < trips.size() ? trips.get(pos) : null;
@@ -96,19 +118,22 @@ public class ExpenseActivity extends Activity {
                 refreshExpenseList();
             }
         });
+        
         loadTrips();
     }
 
-    @Override protected void onResume() {
+    @Override
+    public void onResume() {
         super.onResume();
-        // Refresh data after teammate TripListActivity has inserted/edited a trip.
         if (dao != null && spTrips != null) loadTrips();
     }
 
     private void loadTrips() {
+        if (getContext() == null) return;
         long selected = activeTrip == null ? preferredTripId : activeTrip.id;
-        trips.clear(); trips.addAll(dao.getTrips());
-        ArrayAdapter<ExpenseDAO.TripRef> tripAdapter = new ArrayAdapter<>(this,
+        trips.clear(); 
+        trips.addAll(dao.getTrips());
+        ArrayAdapter<ExpenseDAO.TripRef> tripAdapter = new ArrayAdapter<>(getContext(),
                 android.R.layout.simple_spinner_item, trips);
         tripAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spTrips.setAdapter(tripAdapter);
@@ -134,7 +159,7 @@ public class ExpenseActivity extends Activity {
         tvBudget.setText(ExpenseAdapter.currency(budget));
         tvCount.setText("Danh sách khoản chi (" + expenses.size() + ")");
         if (activeTrip == null) {
-            tvRemaining.setText("Chưa có chuyến đi. Hãy tạo chuyến ở Module 3.");
+            tvRemaining.setText("Chưa có chuyến đi. Hãy tạo chuyến đi mới.");
         } else if (budget <= 0) {
             tvRemaining.setText("Ngân sách chưa được thiết lập");
         } else if (spent > budget) {
@@ -149,19 +174,20 @@ public class ExpenseActivity extends Activity {
         btnAdd.setEnabled(activeTrip != null);
         btnShare.setEnabled(activeTrip != null);
         btnExport.setEnabled(activeTrip != null);
-        tvEmpty.setText(activeTrip == null ? "Chưa có chuyến đi. Hãy thêm chuyến từ Module 3." :
+        tvEmpty.setText(activeTrip == null ? "Chưa có chuyến đi. Hãy thêm chuyến đi mới." :
                 "Chưa có khoản chi. Bấm “Ghi khoản chi” để bắt đầu.");
     }
 
     private void showExpenseDialog(Expense editing) {
-        if (activeTrip == null) return;
-        View root = getLayoutInflater().inflate(R.layout.dialog_expense, null);
+        if (activeTrip == null || getContext() == null) return;
+        View root = LayoutInflater.from(getContext()).inflate(R.layout.dialog_expense, null);
         EditText name = root.findViewById(R.id.etExpenseTitle);
         EditText amount = root.findViewById(R.id.etAmount);
         EditText date = root.findViewById(R.id.etDate);
         EditText note = root.findViewById(R.id.etNote);
         Spinner category = root.findViewById(R.id.spCategory);
-        ArrayAdapter<String> cats = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, CATEGORIES);
+        
+        ArrayAdapter<String> cats = new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_item, CATEGORIES);
         cats.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         category.setAdapter(cats);
         date.setText(editing == null ? isoDateToday() : editing.spentDate);
@@ -172,10 +198,11 @@ public class ExpenseActivity extends Activity {
                 try {c.set(Integer.parseInt(parts[0]),Integer.parseInt(parts[1])-1,Integer.parseInt(parts[2]));}
                 catch (NumberFormatException ignored) {}
             }
-            new DatePickerDialog(this,(picker,y,m,d)->date.setText(String.format(Locale.ROOT,
+            new DatePickerDialog(getContext(),(picker,y,m,d)->date.setText(String.format(Locale.ROOT,
                     "%04d-%02d-%02d",y,m+1,d)),c.get(Calendar.YEAR),
                     c.get(Calendar.MONTH),c.get(Calendar.DAY_OF_MONTH)).show();
         });
+        
         if (editing != null) {
             name.setText(editing.title);
             amount.setText(Long.toString(editing.amount));
@@ -183,12 +210,14 @@ public class ExpenseActivity extends Activity {
             int catIndex=CATEGORIES.indexOf(editing.category);
             if (catIndex >= 0) category.setSelection(catIndex);
         }
-        AlertDialog dialog = new AlertDialog.Builder(this)
+        
+        AlertDialog dialog = new AlertDialog.Builder(getContext())
                 .setTitle(editing == null ? "Ghi khoản chi thực tế" : "Sửa khoản chi")
                 .setView(root)
                 .setNegativeButton("Hủy",(d,w)->{})
                 .setPositiveButton("Lưu",null)
                 .create();
+                
         dialog.setOnShowListener(ignore->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             String title=name.getText().toString().trim();
             String rawAmount=amount.getText().toString().trim();
@@ -210,7 +239,8 @@ public class ExpenseActivity extends Activity {
     }
 
     private void confirmDelete(Expense item) {
-        new AlertDialog.Builder(this).setTitle("Xóa khoản chi?")
+        if (getContext() == null) return;
+        new AlertDialog.Builder(getContext()).setTitle("Xóa khoản chi?")
                 .setMessage("Xóa “"+item.title+"” khỏi chuyến đi này?")
                 .setNegativeButton("Hủy",null)
                 .setPositiveButton("Xóa",(d,which)->{
@@ -221,11 +251,10 @@ public class ExpenseActivity extends Activity {
     }
 
     private void exportTxt() {
-        if(activeTrip==null)return;
+        if(activeTrip==null || getContext() == null)return;
         try {
             pendingReport=ExpenseReportWriter.buildReport(helper,activeTrip,dao.getByTrip(activeTrip.id));
-            java.io.File local=ExpenseReportWriter.writePrivateFile(this,activeTrip.id,pendingReport);
-            // Besides an app-private FileOutputStream demo, let the user save a visible .txt via SAF.
+            File local=ExpenseReportWriter.writePrivateFile(getContext(),activeTrip.id,pendingReport);
             Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
             intent.setType("text/plain");
@@ -235,10 +264,11 @@ public class ExpenseActivity extends Activity {
         } catch(Exception ex) {toast("Lỗi xuất file: "+ex.getMessage());}
     }
 
-    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data) {
+    @Override
+    public void onActivityResult(int requestCode,int resultCode,Intent data) {
         super.onActivityResult(requestCode,resultCode,data);
-        if(requestCode==REQUEST_SAVE_TXT && resultCode==RESULT_OK && data!=null && data.getData()!=null && pendingReport!=null){
-            try(OutputStream out=getContentResolver().openOutputStream(data.getData())){
+        if(requestCode==REQUEST_SAVE_TXT && resultCode== Activity.RESULT_OK && data!=null && data.getData()!=null && pendingReport!=null && getContext() != null){
+            try(OutputStream out=getContext().getContentResolver().openOutputStream(data.getData())){
                 if(out==null)throw new IllegalStateException("Không mở được file để ghi");
                 out.write(pendingReport.getBytes(StandardCharsets.UTF_8));
                 toast("Đã lưu file hóa đơn TXT thành công");
@@ -256,9 +286,18 @@ public class ExpenseActivity extends Activity {
         intent.putExtra(Intent.EXTRA_TEXT,text);
         startActivity(Intent.createChooser(intent,"Chia sẻ lịch trình & chi tiêu"));
     }
+
     private static String isoDateToday() {
-        return new SimpleDateFormat("yyyy-MM-dd",Locale.ROOT).format(new java.util.Date());
+        return new SimpleDateFormat("yyyy-MM-dd",Locale.ROOT).format(new Date());
     }
-    private void toast(String message){Toast.makeText(this,message,Toast.LENGTH_SHORT).show();}
-    @Override protected void onDestroy(){super.onDestroy();if(helper!=null)helper.close();}
+    
+    private void toast(String message){
+        if (getContext() != null) Toast.makeText(getContext(),message,Toast.LENGTH_SHORT).show();
+    }
+    
+    @Override 
+    public void onDestroyView(){
+        super.onDestroyView();
+        if(helper!=null)helper.close();
+    }
 }

@@ -26,7 +26,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Module 4 • Nguyễn Hữu Huy • SQLite"
+            android:text="Quản lý thời gian, chi phí"
             android:textColor="#D9F8EC"
             android:textSize="11sp" />
     </LinearLayout>

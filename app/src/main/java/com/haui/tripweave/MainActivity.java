@@ -5,11 +5,21 @@ import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.haui.tripweave.ui.expenses.ExpenseActivity;
+import com.haui.tripweave.ui.expenses.ExpenseFragment;
 import com.haui.tripweave.ui.places.PlaceFragment;
-import com.haui.tripweave.ui.stops.ItineraryActivity;
+import com.haui.tripweave.ui.profile.ProfileFragment;
+import com.haui.tripweave.ui.trips.TripFragment;
+import com.haui.tripweave.ui.stops.ItineraryFragment;
 
 public class MainActivity extends AppCompatActivity {
+    public void navigateToFragment(Fragment fragment, int menuItemId) {
+        BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation);
+        getSupportFragmentManager().beginTransaction()
+                .replace(R.id.fragment_container, fragment)
+                .commit();
+        bottomNav.getMenu().findItem(menuItemId).setChecked(true);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -21,33 +31,34 @@ public class MainActivity extends AppCompatActivity {
         // Set Default Fragment
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.fragment_container, new PlaceFragment())
+                    .replace(R.id.fragment_container, new TripFragment())
                     .commit();
-            bottomNav.setSelectedItemId(R.id.nav_places);
+            bottomNav.setSelectedItemId(R.id.nav_trips);
         }
 
         bottomNav.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
+            Fragment selectedFragment = null;
 
-            if (itemId == R.id.nav_places) {
-                getSupportFragmentManager().beginTransaction()
-                        .replace(R.id.fragment_container, new PlaceFragment())
-                        .commit();
-                return true;
-            } else if (itemId == R.id.nav_stops) { // Đổi lại đúng ID trong res/menu/bottom_nav_menu.xml
-                startActivity(new Intent(this, ItineraryActivity.class));
-                return false; // Trả về false để không làm mất trạng thái tab đang chọn
-            } else if (itemId == R.id.nav_expenses) { // Đổi lại đúng ID trong res/menu/bottom_nav_menu.xml
-                startActivity(new Intent(this, ExpenseActivity.class));
-                return false;
-            } else {
-                // Các tab chưa ghép (Chuyến đi, Hồ sơ...) tạm mở BlankFragment
-                Fragment selectedFragment = new BlankFragment();
+            if (itemId == R.id.nav_trips) {
+                selectedFragment = new TripFragment();
+            } else if (itemId == R.id.nav_stops) {
+                selectedFragment = new ItineraryFragment();
+            } else if (itemId == R.id.nav_places) {
+                selectedFragment = new PlaceFragment();
+            } else if (itemId == R.id.nav_expenses) {
+                selectedFragment = new ExpenseFragment();
+            } else if (itemId == R.id.nav_profile) {
+                selectedFragment = new ProfileFragment();
+            }
+
+            if (selectedFragment != null) {
                 getSupportFragmentManager().beginTransaction()
                         .replace(R.id.fragment_container, selectedFragment)
                         .commit();
                 return true;
             }
+            return false;
         });
     }
 }

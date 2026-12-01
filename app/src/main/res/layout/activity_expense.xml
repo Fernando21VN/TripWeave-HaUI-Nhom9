@@ -3,7 +3,7 @@
     android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg" android:padding="14dp" android:orientation="vertical">
   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_header" android:padding="16dp">
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="💚 Sổ chi tiêu thực tế" android:textColor="@color/white" android:textSize="19sp" android:textStyle="bold"/>
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Module 5 • Lê Tiến Hưng • SQLite" android:textColor="#D9F8EC" android:textSize="11sp"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Quản lý chi tiêu, xuất hóa đơn" android:textColor="#D9F8EC" android:textSize="11sp"/>
     <Spinner android:id="@+id/spTrip" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:backgroundTint="@color/white"/>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:orientation="horizontal">
       <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">

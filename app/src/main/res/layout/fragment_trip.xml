@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+    <androidx.cardview.widget.CardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="2dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:background="@drawable/bg_header">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Quản Lý Chuyến Đi"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/white"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Không cần đăng nhập"
+                        android:textSize="12sp"
+                        android:textColor="#E3FFF3"/>
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnAddTrip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="+ Tạo chuyến"
+                    android:textSize="12sp"
+                    android:backgroundTint="@color/white"
+                    android:textColor="@color/green_dark"
+                    android:minHeight="0dp"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="16dp"
+                android:weightSum="3">
+                <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:background="#1A000000" android:padding="8dp" android:layout_marginEnd="4dp">
+                    <TextView android:id="@+id/tvTotalTrips" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/white" android:textStyle="bold" android:textSize="16sp"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tổng chuyến" android:textColor="#E3FFF3" android:textSize="10sp"/>
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:background="#1A000000" android:padding="8dp" android:layout_marginStart="2dp" android:layout_marginEnd="2dp">
+                    <TextView android:id="@+id/tvTotalStops" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/white" android:textStyle="bold" android:textSize="16sp"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Điểm dừng" android:textColor="#E3FFF3" android:textSize="10sp"/>
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:background="#1A000000" android:padding="8dp" android:layout_marginStart="4dp">
+                    <TextView android:id="@+id/tvTotalPlaces" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/white" android:textStyle="bold" android:textSize="16sp"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Kho POI" android:textColor="#E3FFF3" android:textSize="10sp"/>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <!-- Category Chips -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/cgStatuses"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <Button android:id="@+id/btnStatAll" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tất cả" style="@style/Widget.AppCompat.Button.Small" android:backgroundTint="@color/green" android:textColor="@color/white"/>
+            <Button android:id="@+id/btnStatUpcoming" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎒 Sắp đi" style="@style/Widget.AppCompat.Button.Small" android:layout_marginStart="4dp" android:backgroundTint="#F1F5F9" android:textColor="@color/muted"/>
+            <Button android:id="@+id/btnStatOngoing" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🛵 Đang đi" style="@style/Widget.AppCompat.Button.Small" android:layout_marginStart="4dp" android:backgroundTint="#F1F5F9" android:textColor="@color/muted"/>
+            <Button android:id="@+id/btnStatDone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="✅ Hoàn thành" style="@style/Widget.AppCompat.Button.Small" android:layout_marginStart="4dp" android:backgroundTint="#F1F5F9" android:textColor="@color/muted"/>
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvTrips"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="16dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"/>
+</LinearLayout>

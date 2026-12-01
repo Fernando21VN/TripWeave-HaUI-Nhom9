@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="2dp"
+    app:cardBackgroundColor="@color/white">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="top">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="4dp">
+                    <TextView
+                        android:id="@+id/tvStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Đang đi"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/green_dark"
+                        android:background="#E2F2E9"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
+                        android:paddingTop="2dp"
+                        android:paddingBottom="2dp"
+                        android:layout_marginEnd="4dp"/>
+                    <TextView
+                        android:id="@+id/tvTransport"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Xe máy"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/muted"
+                        android:background="#F1F5F9"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
+                        android:paddingTop="2dp"
+                        android:paddingBottom="2dp"/>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Vi vu Ninh Bình 2N1Đ"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/text"/>
+
+                <TextView
+                    android:id="@+id/tvDate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ninh Bình • 2026-11-14 -> 2026-11-15"
+                    android:textSize="11sp"
+                    android:textColor="@color/muted"
+                    android:layout_marginTop="2dp"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <ImageButton
+                    android:id="@+id/btnEdit"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:src="@android:drawable/ic_menu_edit"
+                    android:background="?selectableItemBackgroundBorderless"
+                    app:tint="@color/green"
+                    android:contentDescription="Edit"/>
+                <ImageButton
+                    android:id="@+id/btnDelete"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:src="@android:drawable/ic_menu_delete"
+                    android:background="?selectableItemBackgroundBorderless"
+                    app:tint="@color/red"
+                    android:layout_marginStart="8dp"
+                    android:contentDescription="Delete"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/line"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:baselineAligned="false">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ngân sách dự kiến"
+                    android:textSize="10sp"
+                    android:textColor="@color/muted"/>
+                <TextView
+                    android:id="@+id/tvBudget"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="1.500.000đ"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/green_dark"/>
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnGoStops"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:text="Lịch trình"
+                android:textSize="10sp"
+                style="@style/Widget.AppCompat.Button.Borderless"
+                android:textColor="@color/green_dark"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"/>
+            <Button
+                android:id="@+id/btnGoExpenses"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:text="Chi tiêu"
+                android:textSize="10sp"
+                android:backgroundTint="#F1F5F9"
+                android:textColor="@color/green_dark"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"/>
+        </LinearLayout>
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

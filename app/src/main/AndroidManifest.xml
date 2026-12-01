@@ -6,10 +6,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.TripWeaveNhom9">
 
-        <activity android:name=".ui.expenses.ExpenseActivity" android:exported="false" />
-        <activity android:name=".ui.stops.ItineraryActivity" android:exported="false" />
-        <activity android:name=".ui.profile.ProfileActivity" android:exported="false" />
-
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

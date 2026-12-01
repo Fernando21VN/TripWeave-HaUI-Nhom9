@@ -1,6 +1,5 @@
 package com.haui.tripweave.ui.stops;
 
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.TimePickerDialog;
 import android.content.ActivityNotFoundException;
@@ -8,8 +7,10 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.ContextMenu;
+import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -18,6 +19,10 @@ import android.widget.ListView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
 
 import com.haui.tripweave.R;
 import com.haui.tripweave.database.DatabaseHelper;
@@ -28,13 +33,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Module 4 - Nguyễn Hữu Huy: Lịch trình & Điểm dừng (bảng trip_stops).
- * Nhận TRIP_ID từ màn hình Chuyến đi của bạn Vinh qua Explicit Intent.
- */
-public class ItineraryActivity extends Activity {
-
-    // Khóa dùng chung với màn hình Chuyến đi (Vinh) khi putExtra
+public class ItineraryFragment extends Fragment {
     public static final String EXTRA_TRIP_ID = "TRIP_ID";
 
     private DatabaseHelper helper;
@@ -45,44 +44,51 @@ public class ItineraryActivity extends Activity {
     private ListView lvStops;
     private Button btnAddStop;
 
-    private final List<StopDAO.TripRef> trips = new ArrayList<>();   // dữ liệu cho Spinner
-    private final List<Stop> stops = new ArrayList<>();              // dữ liệu cho ListView
+    private final List<StopDAO.TripRef> trips = new ArrayList<>();
+    private final List<Stop> stops = new ArrayList<>();
     private StopAdapter adapter;
 
-    private StopDAO.TripRef activeTrip;     // chuyến đang chọn
-    private long preferredTripId = -1;      // TRIP_ID nhận từ Intent
+    private StopDAO.TripRef activeTrip;
+    private long preferredTripId = -1;
+
+    public static ItineraryFragment newInstance(long tripId) {
+        ItineraryFragment fragment = new ItineraryFragment();
+        Bundle args = new Bundle();
+        args.putLong(EXTRA_TRIP_ID, tripId);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.activity_itinerary, container, false);
+    }
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_itinerary);
+    public void onViewCreated(@NonNull View root, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(root, savedInstanceState);
 
-        helper = new DatabaseHelper(this);
+        helper = new DatabaseHelper(getContext());
         dao = new StopDAO(helper);
 
-        // 1. Nhận TRIP_ID (nếu có) do màn hình Chuyến đi gửi sang
-        preferredTripId = getIntent().getLongExtra(EXTRA_TRIP_ID, -1);
-        if (preferredTripId == -1) {
-            // phòng khi bạn Vinh gửi kiểu int
-            preferredTripId = getIntent().getIntExtra(EXTRA_TRIP_ID, -1);
+        if (getArguments() != null) {
+            preferredTripId = getArguments().getLong(EXTRA_TRIP_ID, -1);
         }
 
-        // 2. Ánh xạ view
-        spTrip = findViewById(R.id.spTrip);
-        tvTicketTotal = findViewById(R.id.tvTicketTotal);
-        tvBudget = findViewById(R.id.tvBudget);
-        tvCount = findViewById(R.id.tvCount);
-        tvEmpty = findViewById(R.id.tvEmpty);
-        lvStops = findViewById(R.id.lvStops);
-        btnAddStop = findViewById(R.id.btnAddStop);
+        spTrip = root.findViewById(R.id.spTrip);
+        tvTicketTotal = root.findViewById(R.id.tvTicketTotal);
+        tvBudget = root.findViewById(R.id.tvBudget);
+        tvCount = root.findViewById(R.id.tvCount);
+        tvEmpty = root.findViewById(R.id.tvEmpty);
+        lvStops = root.findViewById(R.id.lvStops);
+        btnAddStop = root.findViewById(R.id.btnAddStop);
 
-        // 3. Gắn adapter cho ListView + đăng ký ContextMenu (nhấn giữ)
-        adapter = new StopAdapter(this, stops);
+        adapter = new StopAdapter(getContext(), stops);
         lvStops.setAdapter(adapter);
         lvStops.setEmptyView(tvEmpty);
         registerForContextMenu(lvStops);
 
-        // 4. Sự kiện: chọn chuyến đi trong Spinner
         spTrip.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
@@ -95,28 +101,25 @@ public class ItineraryActivity extends Activity {
             }
         });
 
-        // 5. Sự kiện: bấm nút "+ Thêm điểm dừng"
         btnAddStop.setOnClickListener(v -> showStopDialog(null));
+        loadTrips();
     }
 
     @Override
-    protected void onResume() {
+    public void onResume() {
         super.onResume();
-        loadTrips();    // nạp lại, phòng khi bạn Vinh vừa thêm/sửa chuyến đi
+        if (dao != null && spTrip != null) loadTrips();
     }
 
-    // ================= NẠP DỮ LIỆU =================
-
-    /** Đổ danh sách chuyến đi vào Spinner */
     private void loadTrips() {
-        // Giữ chuyến đang chọn; nếu chưa có thì dùng chuyến nhận từ Intent
+        if (getContext() == null) return;
         long selectedId = (activeTrip != null) ? activeTrip.id : preferredTripId;
 
         trips.clear();
         trips.addAll(dao.getTrips());
 
         ArrayAdapter<StopDAO.TripRef> tripAdapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_spinner_item, trips);
+                getContext(), android.R.layout.simple_spinner_item, trips);
         tripAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spTrip.setAdapter(tripAdapter);
 
@@ -132,10 +135,10 @@ public class ItineraryActivity extends Activity {
             activeTrip = trips.get(index);
             spTrip.setSelection(index);
         }
+        preferredTripId = -1;
         refreshStops();
     }
 
-    /** Đọc lại điểm dừng của chuyến đang chọn và cập nhật giao diện */
     private void refreshStops() {
         stops.clear();
         long ticketTotal = 0;
@@ -154,20 +157,17 @@ public class ItineraryActivity extends Activity {
         btnAddStop.setEnabled(activeTrip != null);
 
         if (activeTrip == null) {
-            tvEmpty.setText("Chưa có chuyến đi. Hãy tạo chuyến ở Module 3.");
+            tvEmpty.setText("Chưa có chuyến đi. Hãy tạo chuyến đi mới.");
         } else {
             tvEmpty.setText("Chuyến đi này chưa có điểm dừng nào.\nBấm \"+ Thêm điểm dừng\" để bắt đầu.");
         }
     }
 
-    // ================= CONTEXT MENU (nhấn giữ 1 điểm dừng) =================
-
     @Override
     public void onCreateContextMenu(ContextMenu menu, View v, ContextMenu.ContextMenuInfo menuInfo) {
         super.onCreateContextMenu(menu, v, menuInfo);
-        getMenuInflater().inflate(R.menu.menu_stop_context, menu);
-
-        // Lấy vị trí dòng đang nhấn giữ để hiện tên địa điểm làm tiêu đề menu
+        if (getActivity() == null) return;
+        getActivity().getMenuInflater().inflate(R.menu.menu_stop_context, menu);
         AdapterView.AdapterContextMenuInfo info = (AdapterView.AdapterContextMenuInfo) menuInfo;
         menu.setHeaderTitle(stops.get(info.position).placeName);
     }
@@ -196,9 +196,6 @@ public class ItineraryActivity extends Activity {
         return true;
     }
 
-    // ================= CÁC THAO TÁC =================
-
-    /** direction = -1: đẩy lên, +1: đẩy xuống */
     private void moveStop(int position, int direction) {
         int target = position + direction;
         if (target < 0 || target >= stops.size()) {
@@ -210,24 +207,21 @@ public class ItineraryActivity extends Activity {
         toast("Đã đổi thứ tự điểm dừng");
     }
 
-    /** Hộp thoại dùng chung: editing == null là THÊM, ngược lại là SỬA */
     private void showStopDialog(Stop editing) {
-        if (activeTrip == null) {
-            return;
-        }
+        if (activeTrip == null || getContext() == null) return;
         List<StopDAO.PlaceRef> places = dao.getPlaces();
         if (places.isEmpty()) {
-            toast("Kho địa điểm đang trống. Hãy thêm địa điểm ở Module 2.");
+            toast("Kho địa điểm đang trống. Hãy thêm địa điểm.");
             return;
         }
 
-        View root = getLayoutInflater().inflate(R.layout.dialog_stop, null);
+        View root = LayoutInflater.from(getContext()).inflate(R.layout.dialog_stop, null);
         Spinner spPlace = root.findViewById(R.id.spPlace);
         EditText etTime = root.findViewById(R.id.etArrivalTime);
         EditText etNote = root.findViewById(R.id.etStopNote);
 
         ArrayAdapter<StopDAO.PlaceRef> placeAdapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_spinner_item, places);
+                getContext(), android.R.layout.simple_spinner_item, places);
         placeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spPlace.setAdapter(placeAdapter);
 
@@ -244,7 +238,6 @@ public class ItineraryActivity extends Activity {
             }
         }
 
-        // Chạm vào ô giờ -> hiện hộp chọn giờ
         etTime.setOnClickListener(v -> {
             int hour = 8;
             int minute = 0;
@@ -254,15 +247,14 @@ public class ItineraryActivity extends Activity {
                     hour = Integer.parseInt(parts[0]);
                     minute = Integer.parseInt(parts[1]);
                 } catch (NumberFormatException ex) {
-                    // giữ giờ mặc định 08:00
                 }
             }
-            new TimePickerDialog(this,
+            new TimePickerDialog(getContext(),
                     (picker, h, m) -> etTime.setText(String.format(Locale.ROOT, "%02d:%02d", h, m)),
                     hour, minute, true).show();
         });
 
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(getContext())
                 .setTitle(editing == null ? "Thêm điểm dừng vào lịch trình" : "Cập nhật điểm dừng")
                 .setView(root)
                 .setNegativeButton("Hủy", null)
@@ -270,9 +262,7 @@ public class ItineraryActivity extends Activity {
                     StopDAO.PlaceRef place = (StopDAO.PlaceRef) spPlace.getSelectedItem();
                     String time = etTime.getText().toString().trim();
                     String note = etNote.getText().toString().trim();
-                    if (time.isEmpty()) {
-                        time = "08:00";
-                    }
+                    if (time.isEmpty()) time = "08:00";
 
                     if (editing == null) {
                         long newId = dao.insert(activeTrip.id, place.id, time, note);
@@ -287,7 +277,8 @@ public class ItineraryActivity extends Activity {
     }
 
     private void confirmDelete(Stop stop) {
-        new AlertDialog.Builder(this)
+        if (getContext() == null) return;
+        new AlertDialog.Builder(getContext())
                 .setTitle("Xóa điểm dừng?")
                 .setMessage("Xóa " + stop.placeName + " khỏi lịch trình?")
                 .setNegativeButton("Hủy", null)
@@ -302,7 +293,6 @@ public class ItineraryActivity extends Activity {
                 .show();
     }
 
-    /** Implicit Intent: mở ứng dụng bản đồ tại vị trí địa điểm */
     private void openMap(Stop stop) {
         Uri uri = Uri.parse("geo:" + stop.lat + "," + stop.lng + "?q=" + Uri.encode(stop.placeName));
         Intent intent = new Intent(Intent.ACTION_VIEW, uri);
@@ -314,14 +304,12 @@ public class ItineraryActivity extends Activity {
     }
 
     private void toast(String message) {
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+        if (getContext() != null) Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
     }
 
     @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        if (helper != null) {
-            helper.close();
-        }
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (helper != null) helper.close();
     }
 }
